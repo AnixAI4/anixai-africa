@@ -120,7 +120,6 @@ export async function POST(request: NextRequest) {
     }
 
 
-    const baseUrl = "http://localhost:3000"; 
     
 
     const prompt = `
