@@ -82,6 +82,7 @@ export function Footer() {
           <div className="mb-10 md:mb-0 md:max-w-[300px]">
             <Link href="/" className="inline-block mb-6">
               <Image
+              
                 src="/images/anixlogo.png"
                 alt="Anix AI Logo"
                 width={180}
