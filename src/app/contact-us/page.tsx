@@ -373,33 +373,17 @@ export default function ContactPage() {
 
             <div className="space-y-2 sm:space-y-8">
               <div>
-                <h2 className="text-2xl font-bold mb-2 sm:mb-6">Our Offices</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <h2 className="text-2xl font-bold mb-2 sm:mb-6">Our Office</h2>
+                <div className="grid grid-cols-1 gap-6">
                   <Card className="border-border/40 bg-card/60">
                     <CardContent className="p-6">
                       <h3 className="text-lg font-semibold mb-2">
-                        San Francisco, USA
+                        Mumbai, India
                       </h3>
                       <p className="text-sm text-muted-foreground mb-2">
-                        100 Pine Street, Suite 1250
+                        Bandra Kurla Complex
                         <br />
-                        San Francisco, CA 94111
-                      </p>
-                      <p className="text-sm text-anixai-blue">
-                        +1 (415) 555-1234
-                      </p>
-                    </CardContent>
-                  </Card>
-                  <Card className="border-border/40 bg-card/60">
-                    <CardContent className="p-6">
-                      <h3 className="text-lg font-semibold mb-2">London, UK</h3>
-                      <p className="text-sm text-muted-foreground mb-2">
-                        5 Merchant Square
-                        <br />
-                        London, W2 1AY
-                      </p>
-                      <p className="text-sm text-anixai-blue">
-                        +44 20 1234 5678
+                        Mumbai, Maharashtra 400051
                       </p>
                     </CardContent>
                   </Card>
@@ -431,12 +415,12 @@ export default function ContactPage() {
                             Phone Support
                           </h3>
                           <p className="text-sm text-muted-foreground">
-                            Monday - Friday, 9am - 6pm EST
+                            Monday - Friday, 9am - 6pm IST
                           </p>
                         </div>
                       </div>
                       <p className="text-anixai-blue font-medium">
-                        +1 (800) 555-9876
+                        +91 800 555 9876
                       </p>
                     </CardContent>
                   </Card>
@@ -478,7 +462,7 @@ export default function ContactPage() {
                 <Card className="border-border/40 bg-card/60 overflow-hidden">
                   <CardContent>
                     <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.086237921143!2d-122.399149684681!3d37.792479679758!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085808f5d6b3b7f%3A0x4e6e6b8c8d8f8a3e!2s100%20Pine%20St%20%231250%2C%20San%20Francisco%2C%20CA%2094111%2C%20USA!5e0!3m2!1sen!2sin!4v1697654321!5m2!1sen!2sin"
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.4429951946043!2d72.8555145147757!3d19.061180287089543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c8c0a2c00001%3A0x4c1e05c0c4c4c4c4!2sBandra%20Kurla%20Complex%2C%20Bandra%20East%2C%20Mumbai%2C%20Maharashtra%20400051%2C%20India!5e0!3m2!1sen!2sin!4v1697654321!5m2!1sen!2sin"
                       width="100%"
                       height="300"
                       style={{ border: 0 }}

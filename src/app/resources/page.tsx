@@ -24,7 +24,7 @@ export default function ResourcesPage() {
                   alt={resource.alt}
                   width={400}
                   height={200}
-                  className="w-full h-60 object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-60 transition-transform duration-500 group-hover:scale-110"
                 />
                 <CardContent className="p-6">
                   <h3 className="text-xl font-semibold mb-2 text-foreground">

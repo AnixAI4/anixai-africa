@@ -10,41 +10,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const solutions = [
   {
-    title:
-      "Accelerated Claim Processing with an Intelligent Medical Coding Solution",
+    title: "GAINOVA: Empowering the Global AI Ecosystem",
     description:
-      "A leading healthcare company wanted to modernize medical claim processing. We built an AI solution that can understand medical documentation, extract relevant information, and automatically code claims using ICD-10 and CPT/HCPCS codes.",
-    image: "/images/img1.webp",
-    stats: "40%",
-    statsLabel: "reduction in claims settlement processing time",
+      "We developed GAINOVA, an international community platform that bridges industries, universities, and students to accelerate AI innovation. This comprehensive SaaS platform fosters global collaboration, hands-on learning, and sustainable AI development.",
+    image: "https://res.cloudinary.com/dozqti9cs/image/upload/v1757257396/Screenshot_2025-09-07_203246_zugha6.png", 
+    stats: "1000+",
+    statsLabel: "global collaborations facilitated",
     quote:
-      "This AI solution has transformed our claims processing, saving us countless hours and improving accuracy.",
-    quoteAuthor: "Jane Doe, CTO at HealthCare Inc.",
-    link: "/work",
-  },
-  {
-    title: "Streamline Your AI Operations",
-    description:
-      "Our MLOps solutions optimize your AI workflow from data prep to deployment, reducing costs while ensuring scalability and reliability. Get started with modern AI infrastructure today.",
-    image: "/images/img2.webp",
-    stats: "30%",
-    statsLabel: "increase in deployment efficiency",
-    quote:
-      "The MLOps solution streamlined our operations, allowing us to scale AI initiatives effortlessly.",
-    quoteAuthor: "John Smith, Head of AI at TechCorp",
-    link: "/work",
-  },
-  {
-    title: "AI Agents to Supercharge Your Business",
-    description:
-      "Our AI agents act autonomously to complete complex tasks, make decisions, and interact with users naturally. They integrate with your existing systems to provide 24/7 support.",
-    image: "/images/img3.webp",
-    stats: "50%",
-    statsLabel: "improvement in customer support response time",
-    quote:
-      "These AI agents have been a game-changer for our customer support team, providing 24/7 assistance.",
-    quoteAuthor: "Emily Brown, CEO at SupportSys",
-    link: "/work",
+      "GAINOVA has revolutionized how we approach AI collaboration, connecting us with global talent and accelerating our innovation capabilities.",
+    quoteAuthor: "Dr. Aniket Mhala, Director of AI Innovation",
+    link: "/work/gainova-ai-ecosystem",
   },
 ];
 

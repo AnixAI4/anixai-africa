@@ -19,60 +19,6 @@ interface Value {
   alt: string;
 }
 
-const teamMembers: TeamMember[] = [
-  {
-    id: "1",
-    name: "John Doe",
-    role: "Founder & CEO",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2023/10/MicrosoftTeams-image-1.webp",
-    alt: "John Doe - Founder & CEO",
-  },
-  {
-    id: "2",
-    name: "Jane Smith",
-    role: "Chief Technology Officer",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2023/10/Group-7749.webp",
-    alt: "Jane Smith - CTO",
-  },
-  {
-    id: "3",
-    name: "Emily Johnson",
-    role: "Head of AI Research",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2022/05/Marketing-team-making-a-mark.jpg.webp",
-    alt: "Emily Johnson - Head of AI Research",
-  },
-];
-
-const values: Value[] = [
-  {
-    id: "1",
-    title: "Innovation",
-    description:
-      "We push the boundaries of technology to deliver cutting-edge solutions.",
-    iconSrc: "/images/icon-innovation.png",
-    alt: "Innovation Icon",
-  },
-  {
-    id: "2",
-    title: "Integrity",
-    description:
-      "We uphold the highest standards of ethics and transparency in all our work.",
-    iconSrc: "/images/icon-integrity.png",
-    alt: "Integrity Icon",
-  },
-  {
-    id: "3",
-    title: "Collaboration",
-    description:
-      "We believe in the power of teamwork to achieve extraordinary results.",
-    iconSrc: "/images/icon-collaboration.png",
-    alt: "Collaboration Icon",
-  },
-];
-
 export default function CompanyPage() {
   return (
     <section className="pb-16 bg-background min-h-screen">
@@ -226,45 +172,18 @@ export default function CompanyPage() {
         </div>
 
         <div className="mb-16">
-          <h1 className="lg:text-5xl text-4xl mb-6">Team leaders</h1>
+          <h1 className="lg:text-5xl text-4xl mb-6">CEO & co-founder</h1>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             {/* Image Column */}
             <div className="flex justify-center items-center gap-4 lg:gap-8">
               {/* Image 1 with LinkedIn Icon */}
-              <div className="relative w-1/2">
+              <div className="relative">
                 <Image
-                  src="https://markovate.com/wp-content/uploads/2023/10/MicrosoftTeams-image-1.webp"
+                  src="https://res.cloudinary.com/dozqti9cs/image/upload/v1757257815/Screenshot_2025-09-07_203950_qhlegq.png"
                   alt="Technology Expertise"
                   width={500}
                   height={400}
-                  className="w-full lg:h-[30rem] rounded-lg"
-                />
-                <a
-                  href="https://www.linkedin.com/in/dr-aniket-mhala-560abaa/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute bottom-4 right-4 bg-gradient-to-br from-purple-600 to-blue-500 p-2 rounded-full hover:scale-110 transition-transform duration-300"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="white"
-                  >
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-1.337-.027-3.063-1.866-3.063-1.867 0-2.154 1.459-2.154 2.966v5.701h-3v-11h2.881v1.516h.041c.401-.761 1.381-1.516 2.841-1.516 3.038 0 3.597 2.001 3.597 4.604v6.396z" />
-                  </svg>
-                </a>
-              </div>
-
-              {/* Image 2 with LinkedIn Icon */}
-              <div className="relative w-1/2">
-                <Image
-                  src="https://markovate.com/wp-content/uploads/2023/10/Group-7749.webp"
-                  alt="Technology Expertise"
-                  width={500}
-                  height={400}
-                  className="w-full lg:h-[30rem] rounded-lg"
+                  className="object-cover w-full lg:h-[30rem] rounded-lg"
                 />
                 <a
                   href="https://www.linkedin.com/in/dr-aniket-mhala-560abaa/"

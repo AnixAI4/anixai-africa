@@ -5,57 +5,40 @@ export interface Resource {
   title: string;
   description: string;
   downloadUrl: string;
-  topicsCovered: string[]; 
+  topicsCovered: string[];
 }
 
 export const resources: Resource[] = [
   {
     id: "1",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2024/04/resource-ebook-img.webp",
-    alt: "eBook Cover: Navigating Custom AI Development",
-    title:
-      "Navigating Custom AI Development vs. Pre-Existing AI Solutions: A Comprehensive Guide for Businesses",
-    description:
-      "This eBook provides an in-depth exploration of the benefits and challenges of custom AI development compared to pre-existing AI solutions, offering actionable insights for businesses looking to implement AI effectively. Learn how to evaluate your needs, choose the right approach, and plan for long-term success in your AI journey.",
-    downloadUrl: "https://markovate.com/handbook/ai-strategy-prioritizing-ethics-and-security-for-growth.pdf",
+    imageSrc: "https://res.cloudinary.com/dozqti9cs/image/upload/v1757255792/Screenshot_2025-09-07_200529_nfqfzs.png",
+    alt: "eBook Cover: Scaling AI Projects from Pilot to Production",
+    title: "Scaling AI Projects: From Pilot to Production",
+    description: "A comprehensive guide to successfully scaling AI initiatives from experimental pilots to enterprise-wide production systems. This eBook covers the critical foundations needed for AI maturity, including strategy alignment, organizational readiness, data infrastructure, and responsible AI governance. Learn how to navigate the complex journey from proof-of-concept to measurable business value.",
+    downloadUrl: "/pdfs/rs1.pdf",
     topicsCovered: [
-      "Understanding Custom AI Development",
-      "Choosing the Best AI Solution for Your Business",
-      "Implementation Strategies for Seamless Integration",
-      "Future Trends and Considerations in AI Development",
+      "Foundations of AI Maturity: Strategy, People & Data",
+      "From Use Case to Business Value", 
+      "From Pilot to Production: Processes & Platforms",
+      "Responsible AI: Governance, Ethics & Trust",
+      "Operationalizing AI at Scale",
+      "Future Trends & Strategic Planning",
     ],
   },
   {
     id: "2",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2024/04/Crafting-an-Effective-AI-Strategy_.webp",
-    alt: "Handbook Cover: AI Strategy Ethics and Security",
-    title: "AI Strategy: Prioritizing Ethics and Security for Growth",
-    description:
-      "This detailed handbook dives into the critical aspects of building AI strategies that prioritize ethics and security, ensuring sustainable business growth. It covers best practices for mitigating risks, maintaining compliance with regulations, and fostering trust with stakeholders while leveraging AI to drive innovation and efficiency.",
-    downloadUrl: "https://markovate.com/handbook/ai-strategy-prioritizing-ethics-and-security-for-growth.pdf",
+    imageSrc: "https://res.cloudinary.com/dozqti9cs/image/upload/v1757255812/Screenshot_2025-09-07_200607_vnzb5d.png",
+    alt: "Guide Cover: How to Identify High-Impact AI Use Cases", 
+    title: "How to Identify High-Impact AI Use Cases",
+    description: "This practical guide helps organizations systematically identify and prioritize AI use cases that deliver maximum business impact. Learn frameworks for evaluating feasibility versus impact, proven high-impact AI applications across industries, and strategies for aligning AI initiatives with strategic business objectives to ensure optimal ROI.",
+    downloadUrl: "/pdfs/rs2.pdf",
     topicsCovered: [
-      "Ethical AI: Principles and Practices",
-      "Security Measures for AI Systems",
-      "Regulatory Compliance in AI Deployment",
-      "Building Trust Through Responsible AI Use",
-    ],
-  },
-  {
-    id: "3",
-    imageSrc:
-      "https://markovate.com/wp-content/uploads/2024/04/Maximizing-Business-Efficiency-with-AI-Chatbots-in-ERP-systems-banner.webp",
-    alt: "Infographic: AI Chatbots in ERP Systems",
-    title: "Maximizing Business Efficiency with AI Chatbots in ERP Systems",
-    description:
-      "This insightful infographic illustrates how integrating AI chatbots with ERP systems can streamline business operations, enhance productivity, and improve decision-making. It highlights real-world use cases, benefits, and strategies for implementing AI chatbots to optimize workflows and drive operational excellence across industries.",
-    downloadUrl: "https://markovate.com/handbook/ai-strategy-prioritizing-ethics-and-security-for-growth.pdf",
-    topicsCovered: [
-      "Role of AI Chatbots in ERP Systems",
-      "Key Benefits for Business Efficiency",
-      "Strategies for Successful Integration",
-      "Case Studies and Real-World Applications",
+      "Aligning AI Use Cases with Business Objectives",
+      "Targeting Bottlenecks and Pain Points", 
+      "Feasibility vs. Impact Framework",
+      "Proven High-Impact AI Applications",
+      "Estimating Potential Business Value",
+      "Ensuring Data Availability and Quality",
     ],
   },
 ];

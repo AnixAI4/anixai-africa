@@ -143,14 +143,16 @@ export default async function WorkProjectDetailPage({
         {/* Testimonial Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 mb-10 sm:mb-20">
           {/* Left Side: Person Image */}
-          <div className="relative w-full h-64 md:h-96">
-            <Image
-              src={project.testimonial.personImage}
-              alt={project.testimonial.personImageAlt}
-              fill
-              className="object-cover rounded-lg shadow-lg"
-            />
-          </div>
+          <center>
+            <div className="relative w-full md:w-[32rem] h-64 md:h-96">
+              <Image
+                src={project.testimonial.personImage}
+                alt={project.testimonial.personImageAlt}
+                fill
+                className="object-cover rounded-lg shadow-lg"
+              />
+            </div>
+          </center>
           {/* Right Side: Quote */}
           <div className="flex flex-col justify-center">
             <blockquote className="text-lg italic text-foreground leading-relaxed mb-6">

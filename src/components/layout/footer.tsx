@@ -70,7 +70,7 @@ const footerLinks = [
 ];
 
 const socialLinks = [
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/anixai", ariaLabel: "Follow Anix AI on LinkedIn" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/anix-ai", ariaLabel: "Follow Anix AI on LinkedIn" },
   { name: "Twitter", href: "https://twitter.com/anixai", ariaLabel: "Follow Anix AI on Twitter" },
 ];
 
