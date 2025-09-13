@@ -1,36 +1,58 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export function HomeHero() {
-  const logos = [
+  const companies = [
     {
-      src: "https://ext.same-assets.com/839307342/2938846462.png",
-      alt: "NVMS",
+      name: "Birla Corporation Limited",
+      icon: "https://birlacorporation.com/images/birla-logo.jpg"
     },
     {
-      src: "https://ext.same-assets.com/839307342/2256489587.png",
-      alt: "Trapeze",
+      name: "Somaiya University",
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrPXC3NBQH8t_Ud4WH6asvzARNBdvUEwrsYQ&s"
     },
     {
-      src: "https://ext.same-assets.com/839307342/279625952.png",
-      alt: "Synervoz",
+      name: "Government College of Engineering, Amravati",
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTawxw3YO4xQbt9rcxHBDMaYaJPaf9vslNzWw&s"
     },
     {
-      src: "https://ext.same-assets.com/839307342/1496873731.png",
-      alt: "Nown",
+      name: "Fr. Conceicao Rodrigues College of Engineering",
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxj3oEBk55kSRXEShYka4CG-Vjeo6Y8UYaAA&s"
     },
     {
-      src: "https://ext.same-assets.com/839307342/491640340.png",
-      alt: "Landmark",
+      name: "Government Polytechnic Colleges",
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTus7U_Y28K9zpZid0oNyk_gf_BLEkbB4NrMg&s"
     },
+    {
+      name: "Pragati Computers",
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGceRBPPcBHDLw6WfjKZqOl8VKrAcsT6kGMA&s"
+    }
   ];
-
-  const repeatCount = 6;
-  const repeatedLogos = Array(repeatCount).fill(logos).flat();
 
   return (
     <>
+      <style jsx>{`
+        @keyframes scroll-horizontal {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+        
+        .infinite-scroll-horizontal {
+          animation: scroll-horizontal 15s linear infinite;
+        }
+        
+        .infinite-scroll-horizontal:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+
       <section className="relative md:min-h-[92vh] md:flex md:items-center overflow-hidden max-sm:pt-10 pt-20 pb-16 md:py-20">
         {/* Background Video - Hidden on mobile for performance */}
         <video
@@ -150,48 +172,50 @@ export function HomeHero() {
         </div>
       </section>
 
-      {/* Client Logos and New Section */}
-      <div className="mt-16 mb-12 overflow-hidden">
-        <p className="text-sm text-muted-foreground text-center mb-8">
-          Trusted by the world's most ambitious brands
+      {/* Client Companies Section - Static Grid */}
+      <div className="mt-8 md:mt-16 mb-12">
+        <p className="text-2xl text-muted-foreground text-center mb-12">
+          Trusted by leading organizations and institutions
         </p>
-        <div className="relative">
-          <div className="flex animate-slide whitespace-nowrap">
-            {repeatedLogos.map((logo, index) => (
+        <div className="container px-4 md:px-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
+            {companies.map((company, index) => (
               <div
-                key={`${logo.alt}-${index}`}
-                className="flex-shrink-0 mx-4 md:mx-6"
+                key={`${company.name}-${index}`}
+                className="group relative"
               >
-                <Image
-                  src={logo.src}
-                  alt={logo.alt}
-                  width={120}
-                  height={40}
-                  className="h-8 w-auto grayscale opacity-70 hover:opacity-100 hover:grayscale-0 transition-all duration-300"
-                />
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
+                <div className="relative h-full px-3 py-4 sm:px-8 sm:py-6 bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-gray-700/50 rounded-xl hover:border-purple-500/30 transition-all duration-300 flex flex-col items-center justify-center min-h-[100px] sm:min-h-[120px] text-center">
+                  <div className="text-3xl mb-2 sm:mb-3 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                    <img src={company.icon} alt={company.name} className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain" />
+                  </div>
+                  <span className="text-gray-200 font-semibold text-xs sm:text-sm md:text-base leading-tight group-hover:text-white transition-colors duration-300">
+                    {company.name}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
         </div>
+      </div>
 
-        {/* New Section */}
-        <div className="container px-4 md:px-8 mt-16 lg:mt-[16vh]">
-          <h2 className="text-xl sm:text-2xl lg:text-3xl leading-tight mb-6 text-white text-center lg:px-28">
-            We empower clients with Generative AI models and agents that drive
-            impactful growth and enhance ROI.
-          </h2>
-          <p className="text-base sm:text-lg lg:text-lg text-gray-300 max-w-3xl mx-auto">
-            We assist data-driven companies in enhancing operational efficiency,
-            reducing costs, and creating new revenue streams through the
-            implementation of Generative AI solutions.
-          </p>
-          <p className="text-base sm:text-lg lg:text-lg text-gray-300 max-w-3xl mx-auto mt-4">
-            Our AI experts can develop AI solutions from pilot to production
-            within weeks, not years. Our development approach merges clear
-            strategies, deep industry knowledge, and technical expertise to
-            accelerate progress.
-          </p>
-        </div>
+      {/* New Section */}
+      <div className="container px-4 md:px-8 mt-16 lg:mt-[16vh]">
+        <h2 className="text-xl sm:text-2xl lg:text-3xl leading-tight mb-6 text-white text-center lg:px-28">
+          We empower clients with Generative AI models and agents that drive
+          impactful growth and enhance ROI.
+        </h2>
+        <p className="text-base sm:text-lg lg:text-lg text-gray-300 max-w-3xl mx-auto">
+          We assist data-driven companies in enhancing operational efficiency,
+          reducing costs, and creating new revenue streams through the
+          implementation of Generative AI solutions.
+        </p>
+        <p className="text-base sm:text-lg lg:text-lg text-gray-300 max-w-3xl mx-auto mt-4">
+          Our AI experts can develop AI solutions from pilot to production
+          within weeks, not years. Our development approach merges clear
+          strategies, deep industry knowledge, and technical expertise to
+          accelerate progress.
+        </p>
       </div>
     </>
   );

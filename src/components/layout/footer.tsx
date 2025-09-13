@@ -165,7 +165,7 @@ export function Footer() {
 
         <div className="border-t border-border/40 pt-6 flex flex-col md:flex-row justify-between items-center">
           <p className="text-xs text-muted-foreground mb-4 md:mb-0">
-            Anix AI Inc. | Copyright 2024 | Privacy Policy | Sitemap
+            Anix AI Inc. | Copyright 2025 | Privacy Policy | Sitemap
           </p>
           <div className="flex space-x-4">
             <button
