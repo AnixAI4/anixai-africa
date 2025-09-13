@@ -31,7 +31,7 @@ export function HomeHero() {
 
   return (
     <>
-      <section className="relative md:min-h-[92vh] md:flex md:items-center overflow-hidden pt-20 pb-16 md:py-20">
+      <section className="relative md:min-h-[92vh] md:flex md:items-center overflow-hidden max-sm:pt-10 pt-20 pb-16 md:py-20">
         {/* Background Video - Hidden on mobile for performance */}
         <video
           autoPlay
@@ -39,150 +39,10 @@ export function HomeHero() {
           muted
           playsInline
           className="video-background hidden md:block"
-          poster="https://ext.same-assets.com/839307342/2437992869.webp"
+          poster="/images/image.png"
         >
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         {/* Mobile fallback background image */}
         <div
@@ -196,12 +56,12 @@ export function HomeHero() {
         <div
           className="absolute inset-0 bg-cover bg-center -z-10"
           style={{
-            backgroundImage: `url('https://ext.same-assets.com/839307342/2437992869.webp')`,
+            backgroundImage: `url('/images/image.png')`,
           }}
         />
 
-        {/* Dark gradient overlay for readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/50 z-1"></div>
+        {/* Dark gradient overlay for readability - Hidden on mobile */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/50 z-1 hidden md:block"></div>
 
         <div className="container px-4 md:px-8 relative z-10">
           <div className="flex flex-col items-center text-center max-w-5xl mx-auto">
@@ -262,26 +122,26 @@ export function HomeHero() {
               style={{ animationDelay: "1s", animationFillMode: "forwards" }}
             >
               <div className="text-center">
-                <div className="text-3xl font-bold text-white bg-clip-text text-transparent">
+                <div className="text-4xl font-bold text-white bg-clip-text text-transparent">
                   10x
                 </div>
-                <div className="text-gray-300 text-sm mt-1">
+                <div className="text-gray-300 text-base mt-1">
                   Faster Implementation
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-white bg-clip-text text-transparent">
+                <div className="text-4xl font-bold text-white bg-clip-text text-transparent">
                   95%
                 </div>
-                <div className="text-gray-300 text-sm mt-1">
+                <div className="text-gray-300 text-base mt-1">
                   Client Satisfaction
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-white bg-clip-text text-transparent">
+                <div className="text-4xl font-bold text-white bg-clip-text text-transparent">
                   $2M+
                 </div>
-                <div className="text-gray-300 text-sm mt-1">
+                <div className="text-gray-300 text-base mt-1">
                   Revenue Generated
                 </div>
               </div>
