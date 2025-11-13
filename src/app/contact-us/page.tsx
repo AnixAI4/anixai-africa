@@ -462,7 +462,7 @@ export default function ContactPage() {
                 <Card className="border-border/40 bg-card/60 overflow-hidden">
                   <CardContent>
                     <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.427862513076!2d73.01901831477598!3d19.106386987077835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c1c1c1c1c1c1%3A0x1c1c1c1c1c1c1c1c!2sTulsi%20Aura%20Complex%2C%20Navi%20Mumbai%2C%20Maharashtra%20400701%2C%20India!5e0!3m2!1sen!2sin!4v1697654321!5m2!1sen!2sin"
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.427862513076!2d73.01901831477598!3d19.106386987077835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c1c1c1c1c1c!2sTulsi%20Aura%20Complex%2C%20Navi%20Mumbai%2C%20Maharashtra%20400701%2C%20India!5e0!3m2!1sen!2sin!4v1697654321!5m2!1sen!2sin"
                       width="100%"
                       height="300"
                       style={{ border: 0 }}

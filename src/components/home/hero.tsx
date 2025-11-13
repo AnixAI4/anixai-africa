@@ -115,29 +115,39 @@ export function HomeHero() {
               className="animate-fade-in-scale opacity-0"
               style={{ animationDelay: "0.8s", animationFillMode: "forwards" }}
             >
-              <Link href="/contact-us">
-                <Button className="relative bg-gradient-to-r from-purple-600 to-blue-600 text-white px-10 py-5 rounded-full text-xl font-semibold hover:scale-105 transition-all duration-300 animate-pulse-glow group overflow-hidden">
-                  <span className="relative z-10 flex items-center">
-                    Get Started Today
-                    <svg
-                      className="ml-3 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 7l5 5m0 0l-5 5m5-5H6"
-                      />
-                    </svg>
-                  </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-700 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </Button>
-              </Link>
-            </div>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link href="/contact-us">
+                  <Button className="relative bg-gradient-to-r from-purple-600 to-blue-600 text-white px-10 py-5 rounded-full text-xl font-semibold hover:scale-105 transition-all duration-300 animate-pulse-glow group overflow-hidden">
+                    <span className="relative z-10 flex items-center">
+                      Get Started Today
+                      <svg
+                        className="ml-3 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M17 8l4 4m0 0l-4 4m4-4H3"
+                        />
+                      </svg>
+                    </span>
+                  </Button>
+                </Link>
 
+                {/* New CTA: Readiness Assessment */}
+                <Link href="/ai-readiness-assessment">
+                  <Button
+                    variant="outline"
+                    className="rounded-full border-white/20 bg-background/40 backdrop-blur-sm text-white px-10 py-5 text-xl font-semibold hover:bg-background/60"
+                  >
+                    Take Readiness Assessment
+                  </Button>
+                </Link>
+              </div>
+            </div>
             {/* Stats or key points */}
             <div
               className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-8 animate-fade-in-up opacity-0"

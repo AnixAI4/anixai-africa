@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import axios from "axios";
 import DatePicker from "react-datepicker";
+import { LogOut } from "lucide-react";
 import "react-datepicker/dist/react-datepicker.css";
 
-export default function InternshipPage() {
+export default function AdminInternshipPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState<{
     name: string;
     durationValue: string;
@@ -27,7 +30,26 @@ export default function InternshipPage() {
   });
   const [status, setStatus] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [activeTab, setActiveTab] = useState<"offer" | "certificate">("offer"); // Default to offer tab
+  const [activeTab, setActiveTab] = useState<"offer" | "certificate">("offer");
+
+  // Check authentication on mount
+  useEffect(() => {
+    const token = localStorage.getItem("admin_token");
+    if (!token) {
+      router.push("/admin/login");
+    }
+  }, [router]);
+
+  const handleLogout = async () => {
+    try {
+      localStorage.removeItem("admin_token");
+      await axios.post("/api/admin/logout");
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      window.location.href = "/admin/login";
+    }
+  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -105,22 +127,55 @@ export default function InternshipPage() {
     try {
       const response = await axios.post("/api/internship", formattedData);
       setStatus(response.data.message);
+
+      // Reset form on success
+      setFormData({
+        name: "",
+        durationValue: "",
+        durationUnit: "months",
+        role: "",
+        email: "",
+        startDate: null,
+        confirmationDeadline: null,
+      });
     } catch (error) {
       setStatus("Error occurred. Please try again.");
     }
   };
 
   return (
-    <section className="pt-5 sm:pt-20 pb-16 bg-background min-h-screen">
+    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
       <div className="container px-4 md:px-8">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6 text-center">
-            Internship Documents
-          </h1>
-          <p className="text-muted-foreground text-lg text-center mb-8">
-            Generate and send offer letters or completion certificates.
-          </p>
+        {/* Header */}
+        <h1 className="text-2xl sm:text-3xl font-bold w-full text-center">Internship Documents</h1>
+        <p className="text-muted-foreground text-lg text-center mb-8">
+          Generate and send offer letters or completion certificates.
+        </p>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+          <div></div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => router.push("/admin/assessments")}
+              variant="outline"
+              size="sm"
+            >
+              Assessments
+            </Button>
+            <Button
+              onClick={() => router.push("/admin/contacts")}
+              variant="outline"
+              size="sm"
+            >
+              Contacts
+            </Button>
+            <Button onClick={handleLogout} variant="destructive" size="sm">
+              <LogOut className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Logout</span>
+            </Button>
+          </div>
+        </div>
 
+        <div className="max-w-2xl mx-auto">
           {/* Tabs */}
           <div className="flex justify-center mb-6">
             <button
@@ -211,8 +266,8 @@ export default function InternshipPage() {
               )}
             </div>
             {activeTab === "offer" && (
-              <div className="flex">
-                <div className="mr-2 sm:mr-8">
+              <div className="flex gap-4">
+                <div className="flex-1">
                   <DatePicker
                     id="startDate"
                     selected={formData.startDate}
@@ -229,7 +284,7 @@ export default function InternshipPage() {
                     </p>
                   )}
                 </div>
-                <div>
+                <div className="flex-1">
                   <DatePicker
                     id="confirmationDeadline"
                     selected={formData.confirmationDeadline}
@@ -238,7 +293,7 @@ export default function InternshipPage() {
                     }
                     placeholderText="Confirmation Deadline"
                     dateFormat="dd MMMM yyyy"
-                    className=" bg-background text-foreground w-full p-2 border rounded-md"
+                    className="bg-background text-foreground w-full p-2 border rounded-md"
                     required
                     autoComplete="off"
                   />
@@ -251,23 +306,33 @@ export default function InternshipPage() {
               </div>
             )}
 
-            <div className="inline-block md:flex gap-4">
+            <div className="flex gap-4">
               <Button
                 onClick={(e) => handleSubmit(e, "offer")}
-                className="flex-1 w-full max-sm:my-2"
+                className="flex-1"
                 disabled={activeTab === "certificate"}
               >
                 Generate Offer Letter
               </Button>
               <Button
                 onClick={(e) => handleSubmit(e, "certificate")}
-                className="flex-1 w-full"
+                className="flex-1"
                 disabled={activeTab === "offer"}
               >
                 Generate Completion Certificate
               </Button>
             </div>
-            {status && <p className="text-center">{status}</p>}
+            {status && (
+              <p
+                className={`text-center ${
+                  status.includes("Error") || status.includes("fix")
+                    ? "text-red-500"
+                    : "text-green-600"
+                }`}
+              >
+                {status}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AssessmentSubmission {
+  id                   String            @id @default(uuid())
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  firstName            String
+  lastName             String
+  email                String
+  company              String
+  role                 Role
+  industry             Industry
+  q1Score              Int
+  q2Score              Int
+  q3Score              Int
+  q4Score              Int
+  q5Score              Int
+  q6Score              Int
+  q7Score              Int
+  q8Score              Int
+  q9Score              Int
+  q10Score             Int
+  currentReality       CurrentReality
+  desiredReality       DesiredReality
+  obstacles            String[]
+  preferredSolution    PreferredSolution
+  openComments         String?
+  totalScore           Int
+  scorePercentage      Float
+  segment              Segment
+  emailSequenceStarted Boolean           @default(false)
+  emailSequenceStep    Int               @default(0)
+  nextEmailDate        DateTime?
+  lastEmailSentAt      DateTime?
+  callBooked           Boolean           @default(false)
+  callBookedAt         DateTime?
+  marketingConsent     Boolean           @default(false)
+
+  @@index([email])
+  @@index([segment])
+  @@index([createdAt])
+  @@index([industry])
+}
+
+enum Segment {
+  RED
+  AMBER
+  GREEN
+}
+
+enum Role {
+  CXO
+  CTO_CIO
+  DIRECTOR
+  HEAD_OF_AI_DIGITAL
+  ENTERPRISE_ARCHITECT
+  OTHER
+}
+
+enum Industry {
+  TELECOM
+  BFSI
+  MANUFACTURING
+  EDUCATION
+  GOVERNMENT
+  LOGISTICS
+  OTHER
+}
+
+enum CurrentReality {
+  JUST_EXPLORING
+  FEW_PILOTS
+  SOME_IN_PRODUCTION
+  CORE_PRODUCTS_PROCESSES
+  AI_NATIVE
+}
+
+enum DesiredReality {
+  CLEAR_STRATEGY
+  THREE_TO_FIVE_SOLUTIONS
+  CENTER_OF_EXCELLENCE
+  MULTI_AGENT_AUTOMATION
+  AI_NATIVE_ORGANISATION
+}
+
+enum PreferredSolution {
+  SELF_PACED_PLAYBOOKS
+  EXECUTIVE_WORKSHOPS
+  HANDS_ON_CONSULTING
+  END_TO_END_PROGRAMME
+  NOT_SURE
+}
+
+model ContactSubmission {
+  id              String   @id @default(uuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  company         String
+  interest        String
+  aiJourneyStage  String
+  message         String   @db.Text
+  
+  replied         Boolean  @default(false)
+  repliedAt       DateTime?
+  
+  @@index([email])
+  @@index([createdAt])
+  @@index([replied])
+}

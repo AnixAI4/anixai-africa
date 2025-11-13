@@ -17,10 +17,14 @@ interface FormData {
 
 export async function POST(request: NextRequest) {
   const body: FormData = await request.json();
-  const { name, duration, role, email, type, startDate, confirmationDeadline } = body;
+  const { name, duration, role, email, type, startDate, confirmationDeadline } =
+    body;
 
   if (!name || !duration || !role || !email || !type) {
-    return NextResponse.json({ error: "All required fields are required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "All required fields are required" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -31,7 +35,14 @@ export async function POST(request: NextRequest) {
     });
 
     if (type === "offer") {
-      generateOfferLetterPDF(pdf, name, duration, role, startDate, confirmationDeadline);
+      generateOfferLetterPDF(
+        pdf,
+        name,
+        duration,
+        role,
+        startDate,
+        confirmationDeadline
+      );
     } else {
       generateCertificatePDF(pdf, name, duration, role);
     }
@@ -50,9 +61,16 @@ export async function POST(request: NextRequest) {
 
     // Add Word file attachment only for offer letter
     if (type === "offer") {
-      const wordFilePath = path.join(process.cwd(), "public", "code_of_conduct.docx");
+      const wordFilePath = path.join(
+        process.cwd(),
+        "public",
+        "code_of_conduct.docx"
+      );
       if (fs.existsSync(wordFilePath)) {
-        attachments.push({ filename: "code_of_conduct.docx", path: wordFilePath });
+        attachments.push({
+          filename: "code_of_conduct.docx",
+          path: wordFilePath,
+        });
       } else {
         console.warn("Code of conduct file not found at:", wordFilePath);
       }
@@ -61,9 +79,13 @@ export async function POST(request: NextRequest) {
     // Send email with attachments
     await sendEmail({
       to: email,
-      subject: type === "offer" ? "Internship Confirmation – Welcome to the Global AI Association Initiative!" : `Internship Completion Certificate for ${name}`,
-      html: type === "offer"
-        ? `
+      subject:
+        type === "offer"
+          ? "Internship Confirmation – Welcome to the Global AI Association Initiative!"
+          : `Internship Completion Certificate for ${name}`,
+      html:
+        type === "offer"
+          ? `
           <p><b>Dear ${name.split(" ")[0]},</b></p>
           <p>Congratulations!</p>
           <p>We are happy to inform you that you have been selected for the <b>prestigious Internship Program</b> with Anix AI, focusing on the establishment and growth of the <b>Global AI Association (gainova.org)</b>.</p>
@@ -82,10 +104,13 @@ export async function POST(request: NextRequest) {
           <p>Let’s build the future of AI & Students, together!</p>
           <p>Warm regards,<br>The Anix AI HR Team<br>Empowering Tomorrow’s Innovators</p>
         `
-        : undefined, // No HTML for certificate, using text instead
-      text: type === "offer"
-        ? `Dear ${name.split(" ")[0]},\n\nCongratulations!\nWe are happy to inform you that you have been selected for the prestigious Internship Program with Anix AI, focusing on the establishment and growth of the Global AI Association (gainova.org).\n\nThis is a unique opportunity to collaborate on an international project that blends cutting-edge AI initiatives with strategic, technical, and operational contributions. You will have the chance to build real-world expertise, grow your network, and enhance your personal and professional brand on a global scale.\n\nPlease find attached:\n• Internship Offer Letter\n• Code of Conduct – outlining our shared values and professional standards\n\nTo confirm your participation:\n1. Reply to this email with your acceptance of the offer.\n2. Review, sign, and return the Code of Conduct as part of your onboarding process. Please attach it in email as well.\n\nWe are excited to welcome you to this dynamic journey where your contribution will directly impact the future of AI innovation and collaboration.\nLet’s build the future of AI & Students, together!\n\nWarm regards,\nThe Anix AI HR Team\nEmpowering Tomorrow’s Innovators`
-        : `Dear ${name},\n\nPlease find attached your internship completion certificate.\n\nBest regards,\nThe Anix AI Team`,
+          : undefined, // No HTML for certificate, using text instead
+      text:
+        type === "offer"
+          ? `Dear ${
+              name.split(" ")[0]
+            },\n\nCongratulations!\nWe are happy to inform you that you have been selected for the prestigious Internship Program with Anix AI, focusing on the establishment and growth of the Global AI Association (gainova.org).\n\nThis is a unique opportunity to collaborate on an international project that blends cutting-edge AI initiatives with strategic, technical, and operational contributions. You will have the chance to build real-world expertise, grow your network, and enhance your personal and professional brand on a global scale.\n\nPlease find attached:\n• Internship Offer Letter\n• Code of Conduct – outlining our shared values and professional standards\n\nTo confirm your participation:\n1. Reply to this email with your acceptance of the offer.\n2. Review, sign, and return the Code of Conduct as part of your onboarding process. Please attach it in email as well.\n\nWe are excited to welcome you to this dynamic journey where your contribution will directly impact the future of AI innovation and collaboration.\nLet’s build the future of AI & Students, together!\n\nWarm regards,\nThe Anix AI HR Team\nEmpowering Tomorrow’s Innovators`
+          : `Dear ${name},\n\nPlease find attached your internship completion certificate.\n\nBest regards,\nThe Anix AI Team`,
       attachments,
     });
 
@@ -96,28 +121,41 @@ export async function POST(request: NextRequest) {
       console.warn("Failed to cleanup temporary PDF file:", cleanupError);
     }
 
-    return NextResponse.json({ message: "Document generated and sent successfully" }, { status: 200 });
+    return NextResponse.json(
+      { message: "Document generated and sent successfully" },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("Error:", error);
-    return NextResponse.json({
-      error: "Failed to generate or send document",
-      details: error instanceof Error ? error.message : "Unknown error",
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Failed to generate or send document",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 }
+    );
   }
 }
 
-function generateOfferLetterPDF(pdf: jsPDF, name: string, duration: string, role: string, startDate: string, confirmationDeadline: string) {
+function generateOfferLetterPDF(
+  pdf: jsPDF,
+  name: string,
+  duration: string,
+  role: string,
+  startDate: string,
+  confirmationDeadline: string
+) {
   const pageWidth = pdf.internal.pageSize.getWidth();
   const margin = 20;
   const maxWidth = pageWidth - 2 * margin;
-  
+
   let yPosition = 0;
 
   // Create black banner header
   const bannerHeight = 30;
   pdf.setFillColor(0, 0, 0); // Black background
   pdf.rect(0, 0, pageWidth, bannerHeight, "F");
-  
+
   const logoStartX = 12;
   const logoStartY = 5; // Adjusted to center vertically in the 30mm banner
   const logoWidth = 33; // Adjust based on your logo's aspect ratio
@@ -127,31 +165,40 @@ function generateOfferLetterPDF(pdf: jsPDF, name: string, duration: string, role
   const logoPath = path.join(process.cwd(), "public", "images/anixlogo.png"); // Path to your logo
   const fs = require("fs");
   const logoData = fs.readFileSync(logoPath).toString("base64");
-  pdf.addImage(logoData, "PNG", logoStartX, logoStartY, logoWidth, logoHeight, undefined, "FAST");
+  pdf.addImage(
+    logoData,
+    "PNG",
+    logoStartX,
+    logoStartY,
+    logoWidth,
+    logoHeight,
+    undefined,
+    "FAST"
+  );
 
   // Contact information positioning
   const contactX = pageWidth - 35;
   const separatorX = pageWidth - 40;
-  
+
   // Vertical separator line
   pdf.setDrawColor(255, 255, 255);
   pdf.setLineWidth(1);
   pdf.line(separatorX, 5, separatorX, bannerHeight - 5);
-  
+
   // Add contact information on the right side
   pdf.setFontSize(9);
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(255, 255, 255); // White text for contact info
-  
+
   // Email
   pdf.text("info@anixai.io", contactX, logoStartY + 7);
-  
+
   // Website
   pdf.text("anixai.io", contactX, logoStartY + 12);
-  
+
   // Phone
   pdf.text("+919324744953", contactX, logoStartY + 17);
-  
+
   // Reset for document content
   pdf.setTextColor(0, 0, 0);
   yPosition = bannerHeight + 20;
@@ -162,13 +209,13 @@ function generateOfferLetterPDF(pdf: jsPDF, name: string, duration: string, role
   const title = "INTERNSHIP OFFER LETTER";
   const titleWidth = pdf.getTextWidth(title);
   pdf.text(title, (pageWidth - titleWidth) / 2, yPosition);
-  
+
   yPosition += 20;
 
   // Body content
   pdf.setFontSize(12);
   pdf.setFont("helvetica", "normal");
-  
+
   // Greeting
   const greeting = `Dear ${name},`;
   pdf.text(greeting, margin, yPosition);
@@ -227,19 +274,29 @@ function generateOfferLetterPDF(pdf: jsPDF, name: string, duration: string, role
   pdf.text("Subject: Internship offer at Anix AI", margin, yPosition);
 }
 
-function generateCertificatePDF(pdf: jsPDF, name: string, duration: string, role: string) {
+function generateCertificatePDF(
+  pdf: jsPDF,
+  name: string,
+  duration: string,
+  role: string
+) {
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
   const margin = 20;
-  
+
   // Draw border
   pdf.setDrawColor(79, 70, 229); // #4f46e5
   pdf.setLineWidth(3);
   pdf.rect(margin, margin, pageWidth - 2 * margin, pageHeight - 2 * margin);
-  
+
   // Inner border
   pdf.setLineWidth(1);
-  pdf.rect(margin + 5, margin + 5, pageWidth - 2 * margin - 10, pageHeight - 2 * margin - 10);
+  pdf.rect(
+    margin + 5,
+    margin + 5,
+    pageWidth - 2 * margin - 10,
+    pageHeight - 2 * margin - 10
+  );
 
   let yPosition = 60;
 
@@ -250,14 +307,14 @@ function generateCertificatePDF(pdf: jsPDF, name: string, duration: string, role
   const title = "Internship Completion Certificate";
   const titleWidth = pdf.getTextWidth(title);
   pdf.text(title, (pageWidth - titleWidth) / 2, yPosition);
-  
+
   yPosition += 40;
 
   // Content
   pdf.setFontSize(16);
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(51, 51, 51); // #333
-  
+
   const certifyText = "This is to certify that";
   const certifyWidth = pdf.getTextWidth(certifyText);
   pdf.text(certifyText, (pageWidth - certifyWidth) / 2, yPosition);
@@ -292,7 +349,7 @@ function generateCertificatePDF(pdf: jsPDF, name: string, duration: string, role
   const signatureText = "Anix AI Team";
   pdf.text(signatureText, pageWidth - margin - 60, yPosition);
   yPosition += 10;
-  
+
   pdf.setFont("helvetica", "normal");
   const dateText = `Issued on: ${new Date().toLocaleDateString()}`;
   pdf.text(dateText, pageWidth - margin - 60, yPosition);
@@ -303,10 +360,10 @@ function generateCertificatePDF(pdf: jsPDF, name: string, duration: string, role
   pdf.setTextColor(102, 102, 102); // #666
   const footerText1 = "100 Pine Street, Suite 1250, San Francisco, CA 94111";
   const footerText2 = "info@anixai.io | anixai.io | +91 93247 44953";
-  
+
   const footer1Width = pdf.getTextWidth(footerText1);
   const footer2Width = pdf.getTextWidth(footerText2);
-  
+
   pdf.text(footerText1, (pageWidth - footer1Width) / 2, yPosition);
   pdf.text(footerText2, (pageWidth - footer2Width) / 2, yPosition + 7);
 }

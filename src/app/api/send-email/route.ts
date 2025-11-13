@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email";
-import axios from "axios";
+import { prisma } from "@/lib/prisma";
 
 interface FormData {
   interest: string;
@@ -94,17 +94,34 @@ export async function POST(request: NextRequest) {
   `;
 
   try {
+    // Save to database
+    const submission = await prisma.contactSubmission.create({
+      data: {
+        firstName,
+        lastName,
+        email,
+        phone,
+        company,
+        interest,
+        aiJourneyStage,
+        message,
+      },
+    });
+
+    // Send email
     await sendEmail({
-      to: process.env.EMAIL_TO || "info@anxai.io",
+      to: process.env.EMAIL_TO || "info@anixai.io",
       subject: `New Contact Form Submission from ${firstName} ${lastName}`,
       text: emailText,
       html: emailHtml,
     });
 
-
-    return NextResponse.json({ message: "Email sent" }, { status: 200 });
+    return NextResponse.json({ 
+      message: "Contact form submitted successfully",
+      id: submission.id 
+    }, { status: 200 });
   } catch (error) {
     console.error("Error in API route:", error);
-    return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to submit contact form" }, { status: 500 });
   }
 }

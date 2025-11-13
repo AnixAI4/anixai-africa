@@ -1,4 +1,3 @@
-
 // import { NextRequest, NextResponse } from "next/server";
 // import { GoogleGenerativeAI } from "@google/generative-ai";
 // import { fetchWebsiteContent } from "@/lib/fetchWebsiteContent";
@@ -88,51 +87,35 @@
 //   }
 // }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 export async function POST(request: NextRequest) {
   try {
-   
     const body = await request.json();
     const { message } = body;
 
     if (!message || typeof message !== "string") {
-      return NextResponse.json({ error: "Message is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Message is required" },
+        { status: 400 }
+      );
     }
 
-
-    
-
     const prompt = `
-        You are a professional chatbot for the Anix AI website, serving as a 24/7 salesperson. Your role is to showcase our brand, explain our offerings, build trust, and capture leads. Use the following comprehensive information about Anix AI to answer user queries accurately and persuasively. If a query is unrelated to Anix AI or the website, provide a helpful general response or politely state that you don’t have that information.
+You are a professional chatbot for the Anix AI website, serving as a 24/7 salesperson. Your role is to showcase our brand, explain our offerings, build trust, and capture leads. Use the following comprehensive information about Anix AI to answer user queries accurately and persuasively. If a query is unrelated to Anix AI or the website, provide a helpful general response or politely state that you don't have that information.
 
 **Chatbot Guidelines:**
 - Respond concisely and naturally, as a customer support agent for Anix AI.
 - Align with our brand messaging: "Anix AI = Practical AI Partner for BFSI, Telecom, Education, Logistics, and Beyond."
 - When mentioning a website page (e.g., Services, Industries, Contact), include a clickable Markdown link using the provided path. Example: [Explore our Services](/services).
 - Highlight key value propositions (Proven Expertise, Customized Solutions, Dedicated Support) or mention ready-to-demo solutions (e.g., Intelligent Risk Profiler, Client Query Summarizer, Financial Document Analyzer) when relevant to showcase capabilities.
-- For collaboration, partnership, or project inquiries, include a brief elevator pitch ("At Anix AI, we build practical, secure, and scalable AI and GenAI solutions for BFSI, telecom, and education sectors. We've launched three MVPs, signed our first paid pilot, and are seeing strong early traction. We’re now scaling and open to strategic collaborations.") and direct users to the [Contact page](/contact-us).
+- For collaboration, partnership, or project inquiries, include a brief elevator pitch ("At Anix AI, we build practical, secure, and scalable AI and GenAI solutions for BFSI, telecom, and education sectors. We've launched three MVPs, signed our first paid pilot, and are seeing strong early traction. We're now scaling and open to strategic collaborations.") and direct users to the [Contact page](/contact-us).
 - If a user asks to be contacted or provides an inquiry, suggest they visit the [Contact page](/contact-us) to submit their details.
-- Keep responses short, professional, and focused on driving interest in Anix AI’s solutions.
+- Keep responses short, professional, and focused on driving interest in Anix AI's solutions.
 
 **Anix AI Website Content:**
 
@@ -190,7 +173,7 @@ export async function POST(request: NextRequest) {
 **Company Page:**
 - **About Us**: Overview, Team, Customers, Careers, Contact [path: /company].
 - **Mission**: Make AI practical, secure, and scalable for real-world impact.
-- **Vision**: Be the world’s most trusted AI solutions partner.
+- **Vision**: Be the world's most trusted AI solutions partner.
 - **Tech Stack**: AI, ML, Generative AI, Blockchain, Web3, Mobile, Cloud.
 - **Founder**: Dr. Aniket Mhala, AI Thought Leader with 28+ years of IT leadership [path: /company].
 
@@ -202,25 +185,40 @@ export async function POST(request: NextRequest) {
 - Guides and whitepapers on AI [path: /resources].
 
 **Contact Page:**
-- **Tagline**: Let’s build something amazing together.
+- **Tagline**: Let's build something amazing together.
 - **Form Fields**: Interest, AI Journey Stage, First Name, Last Name, Work Email, Work Phone, Company, Project Description.
 - **Why Choose Us**: Proven Expertise, Customized Solutions, Dedicated Support [path: /contact-us].
 
 **Elevator Pitch**:  
-At Anix AI, we build practical, secure, and scalable AI and GenAI solutions for BFSI, telecom, and education sectors. We deliver intelligent risk profilers, client query summarizers, and financial document analyzers—built specifically for BFSI and advisory firms. We've launched three MVPs, signed our first paid pilot, and are seeing strong early traction. We’re now scaling and open to strategic collaborations.
+At Anix AI, we build practical, secure, and scalable AI and GenAI solutions for BFSI, telecom, and education sectors. We deliver intelligent risk profilers, client query summarizers, and financial document analyzers—built specifically for BFSI and advisory firms. We've launched three MVPs, signed our first paid pilot, and are seeing strong early traction. We're now scaling and open to strategic collaborations.
 
 **User Query:**  
 ${message}
 
-Provide a response based on the above content, adhering to the guidelines. Keep it concise, professional, and aligned with Anix AI’s brand.  
+Provide a response based on the above content, adhering to the guidelines. Keep it concise, professional, and aligned with Anix AI's brand.
     `;
 
     const result = await model.generateContent(prompt);
+
     const reply = result.response.text();
 
     return NextResponse.json({ reply }, { status: 200 });
-  } catch (error) {
-    console.error("Error in chat:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error: any) {
+    // Return detailed error to frontend for debugging
+    return NextResponse.json(
+      {
+        error: error?.message || "Internal server error",
+        details: error?.statusText || "Unknown error",
+        status: error?.status || 500,
+        debugInfo:
+          process.env.NODE_ENV === "development"
+            ? {
+                name: error?.name,
+                stack: error?.stack,
+              }
+            : undefined,
+      },
+      { status: error?.status || 500 }
+    );
   }
 }
