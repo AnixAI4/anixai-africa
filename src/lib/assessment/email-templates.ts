@@ -21,6 +21,15 @@ export async function sendAssessmentWelcomeEmail(
 ): Promise<void> {
   const segmentContent = getSegmentEmailContent(submission.segment);
   const resultsUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/ai-readiness-assessment/results?id=${submission.id}`;
+  const logoUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/images/anixlogo.png`;
+  
+  // Segment color scheme
+  const segmentColors = {
+    RED: { primary: '#EF4444', secondary: '#FEE2E2', accent: '#DC2626' },
+    AMBER: { primary: '#F59E0B', secondary: '#FEF3C7', accent: '#D97706' },
+    GREEN: { primary: '#10B981', secondary: '#D1FAE5', accent: '#059669' }
+  };
+  const colors = segmentColors[submission.segment];
 
   const html = `
     <!DOCTYPE html>
@@ -29,51 +38,96 @@ export async function sendAssessmentWelcomeEmail(
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Your AI Readiness Assessment Results</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+      </style>
     </head>
-    <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
-      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f4f4f4; padding: 20px;">
+    <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px;">
         <tr>
           <td align="center">
-            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <!-- Main Container -->
+            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+              
+              <!-- Logo Header -->
               <tr>
-                <td style="padding: 20px; background-color: #1a73e8; border-top-left-radius: 8px; border-top-right-radius: 8px; text-align: center;">
-                  <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Your AI Readiness Assessment Results</h1>
+                <td style="padding: 40px 40px 20px; text-align: center; background: linear-gradient(135deg, #1e293b 0%, #334155 100%);">
+                  <img src="${logoUrl}" alt="Anix AI" style="height: 50px; width: auto; margin-bottom: 20px;" />
+                  <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">Your AI Readiness Results</h1>
+                  <p style="color: #cbd5e1; font-size: 14px; margin: 10px 0 0;">Personalized insights for ${submission.company}</p>
                 </td>
               </tr>
+
+              <!-- Score Badge -->
               <tr>
-                <td style="padding: 30px;">
-                  <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px;">Dear ${submission.firstName},</p>
-                  <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px;">
-                    Thank you for completing the AI & GenAI Readiness Assessment. Your results are ready!
+                <td style="padding: 0; text-align: center; transform: translateY(-30px);">
+                  <div style="display: inline-block; background: linear-gradient(135deg, ${colors.primary} 0%, ${colors.accent} 100%); padding: 25px 40px; border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <p style="color: #ffffff; font-size: 16px; margin: 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">${submission.segment} Segment</p>
+                    <p style="color: #ffffff; font-size: 42px; margin: 10px 0 0; font-weight: 700; line-height: 1;">${submission.scorePercentage}%</p>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 14px; margin: 5px 0 0;">${submission.totalScore}/50 Points</p>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Content -->
+              <tr>
+                <td style="padding: 0 40px 40px;">
+                  <p style="color: #1e293b; font-size: 18px; line-height: 1.6; margin: 0 0 20px; font-weight: 500;">Hi ${submission.firstName},</p>
+                  
+                  <p style="color: #475569; font-size: 16px; line-height: 1.7; margin: 0 0 25px;">
+                    Thank you for completing the <strong>AI & GenAI Readiness Assessment</strong>. We've analyzed your responses and prepared a comprehensive report tailored to your organization.
                   </p>
                   
-                  <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                    <h2 style="color: #333333; font-size: 20px; margin: 0 0 10px;">${segmentContent.headline}</h2>
-                    <p style="color: #666666; font-size: 14px; margin: 0 0 10px;">Your Score: ${submission.totalScore}/50 (${submission.scorePercentage}%)</p>
-                    <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 10px 0 0;">${segmentContent.message}</p>
+                  <!-- Key Finding Box -->
+                  <div style="background: linear-gradient(135deg, ${colors.secondary} 0%, ${colors.secondary} 100%); border-left: 4px solid ${colors.primary}; padding: 25px; border-radius: 12px; margin: 30px 0;">
+                    <h2 style="color: ${colors.accent}; font-size: 20px; margin: 0 0 15px; font-weight: 700;">📊 ${segmentContent.headline}</h2>
+                    <p style="color: #1e293b; font-size: 15px; line-height: 1.7; margin: 0;">${segmentContent.message}</p>
                   </div>
 
-                  <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 20px 0;">
-                    ${segmentContent.emailBody}
-                  </p>
+                  <!-- Main Message -->
+                  <div style="background: #f8fafc; padding: 25px; border-radius: 12px; margin: 25px 0;">
+                    <p style="color: #334155; font-size: 15px; line-height: 1.7; margin: 0;">
+                      ${segmentContent.emailBody}
+                    </p>
+                  </div>
 
-                  <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 30px 0;">
+                  <!-- CTA Button -->
+                  <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 35px auto; text-align: center;" width="100%">
                     <tr>
-                      <td style="border-radius: 4px; background-color: #1a73e8;">
-                        <a href="${resultsUrl}" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 16px; text-decoration: none; border-radius: 4px;">View Full Results</a>
+                      <td align="center">
+                        <a href="${resultsUrl}" style="display: inline-block; padding: 16px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 50px; box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4); transition: transform 0.2s;">
+                          📈 View Full Assessment Report
+                        </a>
                       </td>
                     </tr>
                   </table>
 
-                  <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 20px 0;">
-                    ${segmentContent.cta}
-                  </p>
+                  <!-- Next Steps -->
+                  <div style="background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%); padding: 25px; border-radius: 12px; margin: 30px 0;">
+                    <h3 style="color: #5b21b6; font-size: 18px; margin: 0 0 15px; font-weight: 600;">🚀 Next Steps</h3>
+                    <p style="color: #6b21a8; font-size: 15px; line-height: 1.7; margin: 0;">
+                      ${segmentContent.cta}
+                    </p>
+                  </div>
+
+                  <!-- Social Proof / Trust Badge -->
+                  <div style="text-align: center; padding: 20px 0; border-top: 2px solid #f1f5f9; margin-top: 30px;">
+                    <p style="color: #64748b; font-size: 13px; margin: 0 0 10px;">Trusted by leading organizations worldwide</p>
+                    <p style="color: #94a3b8; font-size: 12px; margin: 0;">⭐ AI Strategy & Implementation Experts</p>
+                  </div>
                 </td>
               </tr>
+
+              <!-- Footer -->
               <tr>
-                <td style="padding: 20px; background-color: #f8f9fa; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; text-align: center;">
-                  <p style="color: #666666; font-size: 14px; margin: 0;">© 2025 Anix AI. All rights reserved.</p>
-                  <p style="color: #666666; font-size: 14px; margin: 5px 0;"><a href="mailto:info@anixai.io" style="color: #1a73e8; text-decoration: none;">info@anixai.io</a> | <a href="https://anixai.io" style="color: #1a73e8; text-decoration: none;">anixai.io</a></p>
+                <td style="padding: 30px 40px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); text-align: center;">
+                  <img src="${logoUrl}" alt="Anix AI" style="height: 35px; width: auto; margin-bottom: 15px; opacity: 0.9;" />
+                  <p style="color: #cbd5e1; font-size: 14px; margin: 0 0 10px; font-weight: 500;">Anix AI - Your AI Transformation Partner</p>
+                  <p style="color: #94a3b8; font-size: 13px; margin: 0 0 15px;">
+                    <a href="mailto:info@anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">✉️ info@anixai.io</a> | 
+                    <a href="https://anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">🌐 anixai.io</a>
+                  </p>
+                  <p style="color: #64748b; font-size: 12px; margin: 15px 0 0;">© 2025 Anix AI. All rights reserved.</p>
                 </td>
               </tr>
             </table>
@@ -121,6 +175,16 @@ export async function sendFollowUpEmail(
 ): Promise<void> {
   const emailContent = getFollowUpEmailContent(submission.segment, emailStep);
   const resultsUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/ai-readiness-assessment/results?id=${submission.id}`;
+  const logoUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/images/anixlogo.png`;
+  
+  // Different color schemes for each email type
+  const emailColors = [
+    { primary: '#8b5cf6', secondary: '#f3e8ff', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' }, // Day 2 - Purple
+    { primary: '#06b6d4', secondary: '#cffafe', gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)' }, // Day 5 - Cyan
+    { primary: '#f59e0b', secondary: '#fef3c7', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' }, // Day 10 - Amber
+    { primary: '#10b981', secondary: '#d1fae5', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }  // Day 14 - Green
+  ];
+  const colors = emailColors[emailStep - 1];
 
   const html = `
     <!DOCTYPE html>
@@ -129,28 +193,85 @@ export async function sendFollowUpEmail(
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>${emailContent.subject}</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+      </style>
     </head>
-    <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
-      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f4f4f4; padding: 20px;">
+    <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: ${colors.gradient};">
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background: ${colors.gradient}; padding: 40px 20px;">
         <tr>
           <td align="center">
-            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <!-- Main Container -->
+            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+              
+              <!-- Logo & Header -->
               <tr>
-                <td style="padding: 30px;">
-                  <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px;">Dear ${submission.firstName},</p>
+                <td style="padding: 40px 40px 30px; text-align: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                  <img src="${logoUrl}" alt="Anix AI" style="height: 45px; width: auto; margin-bottom: 20px;" />
+                  <div style="display: inline-block; background: ${colors.gradient}; padding: 8px 20px; border-radius: 50px; margin-bottom: 15px;">
+                    <p style="color: #ffffff; font-size: 12px; margin: 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Day ${[2, 5, 10, 14][emailStep - 1]} Follow-Up</p>
+                  </div>
+                  <h1 style="color: #ffffff; margin: 10px 0 0; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.5px;">${emailContent.subject}</h1>
+                </td>
+              </tr>
+
+              <!-- Hero Image/Icon Section -->
+              <tr>
+                <td style="padding: 0; background: ${colors.secondary}; text-align: center;">
+                  <div style="padding: 40px 20px; font-size: 60px;">
+                    ${['🎯', '📈', '⚠️', '🤝'][emailStep - 1]}
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Main Content -->
+              <tr>
+                <td style="padding: 40px;">
+                  <p style="color: #1e293b; font-size: 18px; line-height: 1.6; margin: 0 0 20px; font-weight: 500;">Hi ${submission.firstName},</p>
+                  
                   ${emailContent.body}
-                  <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 30px 0;">
+
+                  <!-- CTA Button -->
+                  <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 35px auto;" width="100%">
                     <tr>
-                      <td style="border-radius: 4px; background-color: #1a73e8;">
-                        <a href="${emailContent.ctaLink}" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 16px; text-decoration: none; border-radius: 4px;">${emailContent.ctaText}</a>
+                      <td align="center">
+                        <a href="${emailContent.ctaLink}" style="display: inline-block; padding: 18px 45px; background: ${colors.gradient}; color: #ffffff; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 50px; box-shadow: 0 10px 25px ${colors.primary}40; transition: transform 0.2s;">
+                          ${emailContent.ctaText} →
+                        </a>
                       </td>
                     </tr>
                   </table>
+
+                  <!-- Additional Info Box -->
+                  <div style="background: ${colors.secondary}; border-left: 4px solid ${colors.primary}; padding: 20px 25px; border-radius: 8px; margin: 30px 0;">
+                    <p style="color: #1e293b; font-size: 14px; line-height: 1.7; margin: 0;">
+                      <strong style="color: ${colors.primary};">💡 Remember:</strong> Your AI readiness score was <strong>${submission.scorePercentage}%</strong> (${submission.segment} Segment). 
+                      <a href="${resultsUrl}" style="color: ${colors.primary}; text-decoration: none; font-weight: 600;">View your full assessment →</a>
+                    </p>
+                  </div>
+
+                  <!-- Signature -->
+                  <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid #f1f5f9;">
+                    <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 10px;">
+                      Best regards,<br/>
+                      <strong style="color: #1e293b;">The Anix AI Team</strong>
+                    </p>
+                    <p style="color: #94a3b8; font-size: 13px; margin: 0;">
+                      Empowering organizations with AI & GenAI excellence
+                    </p>
+                  </div>
                 </td>
               </tr>
+
+              <!-- Footer -->
               <tr>
-                <td style="padding: 20px; background-color: #f8f9fa; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; text-align: center;">
-                  <p style="color: #666666; font-size: 14px; margin: 0;">© 2025 Anix AI. All rights reserved.</p>
+                <td style="padding: 30px 40px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); text-align: center;">
+                  <img src="${logoUrl}" alt="Anix AI" style="height: 30px; width: auto; margin-bottom: 15px; opacity: 0.9;" />
+                  <p style="color: #94a3b8; font-size: 13px; margin: 0 0 12px;">
+                    <a href="mailto:info@anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">✉️ info@anixai.io</a> | 
+                    <a href="https://anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">🌐 anixai.io</a>
+                  </p>
+                  <p style="color: #64748b; font-size: 12px; margin: 0;">© 2025 Anix AI. All rights reserved.</p>
                 </td>
               </tr>
             </table>

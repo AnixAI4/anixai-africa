@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { calculateScore, calculatePercentage, determineSegment } from "@/lib/assessment/scoring";
+import {
+  calculateScore,
+  calculatePercentage,
+  determineSegment,
+} from "@/lib/assessment/scoring";
 import { sendAssessmentWelcomeEmail } from "@/lib/assessment/email-templates";
 
 // Rate limiting (in-memory for simplicity - use Redis in production)
@@ -175,5 +179,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-
