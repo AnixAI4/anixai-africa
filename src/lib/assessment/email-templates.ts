@@ -52,7 +52,7 @@ export async function sendAssessmentWelcomeEmail(
               <!-- Logo Header -->
               <tr>
                 <td style="padding: 40px 40px 20px; text-align: center; background: linear-gradient(135deg, #1e293b 0%, #334155 100%);">
-                  <img src="${logoUrl}" alt="Anix AI" style="height: 50px; width: auto; margin-bottom: 20px;" />
+                  // <img src="${logoUrl}" alt="Anix AI" style="height: 50px; width: auto; margin-bottom: 20px;" />
                   <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">Your AI Readiness Results</h1>
                   <p style="color: #cbd5e1; font-size: 14px; margin: 10px 0 0;">Personalized insights for ${submission.company}</p>
                 </td>
@@ -207,7 +207,7 @@ export async function sendFollowUpEmail(
               <!-- Logo & Header -->
               <tr>
                 <td style="padding: 40px 40px 30px; text-align: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
-                  <img src="${logoUrl}" alt="Anix AI" style="height: 45px; width: auto; margin-bottom: 20px;" />
+                  // <img src="${logoUrl}" alt="Anix AI" style="height: 45px; width: auto; margin-bottom: 20px;" />
                   <div style="display: inline-block; background: ${colors.gradient}; padding: 8px 20px; border-radius: 50px; margin-bottom: 15px;">
                     <p style="color: #ffffff; font-size: 12px; margin: 0; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">Day ${[2, 5, 10, 14][emailStep - 1]} Follow-Up</p>
                   </div>
@@ -364,7 +364,7 @@ function getFollowUpEmailContent(segment: Segment, step: number) {
   // Day 5: Case study story
   if (step === 2) {
     return {
-      subject: "How [Company] Transformed Their AI Readiness",
+      subject: "How Gainova Transformed Their AI Readiness",
       body: `
         <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px;">
           A client of ours started with a ${segment} readiness score similar to yours. Within 90 days, they:
