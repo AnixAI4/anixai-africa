@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import sgMail from "@sendgrid/mail";
+import { Resend } from "resend";
 
 interface EmailData {
   from?: string;
@@ -11,40 +11,40 @@ interface EmailData {
 }
 
 /**
- * Sends an email using SendGrid (preferred for Vercel) or GoDaddy SMTP (fallback)
+ * Sends an email using Resend (free, Vercel-friendly) or GoDaddy SMTP (fallback)
  * @param emailData - The email data (from, to, subject, text, html)
  * @returns Promise that resolves when the email is sent
  * @throws Error if the email fails to send
  */
 export async function sendEmail(emailData: EmailData): Promise<void> {
-  const fromEmail = emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io";
-  
-  // Try SendGrid first (more reliable on Vercel/serverless) - only if properly configured
-  const sendgridKey = process.env.SENDGRID_API_KEY;
-  if (sendgridKey && sendgridKey.startsWith('SG.') && sendgridKey.length > 20) {
-    try {
-      sgMail.setApiKey(sendgridKey);
-      
-      const msg = {
-        to: emailData.to,
-        from: fromEmail,
-        subject: emailData.subject,
-        text: emailData.text,
-        html: emailData.html || emailData.text,
-      };
+  const fromEmail =
+    emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io";
 
-      await sgMail.send(msg);
-      console.log("✅ Email sent successfully via SendGrid to", emailData.to);
+  // Try Resend first (free 100 emails/day, perfect for Vercel)
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey && resendKey.startsWith("re_")) {
+    try {
+      const resend = new Resend(resendKey);
+
+      const { data, error } = await resend.emails.send({
+        from: fromEmail,
+        to: emailData.to,
+        subject: emailData.subject,
+        html: emailData.html || emailData.text,
+        text: emailData.text,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      console.log("✅ Email sent successfully via Resend to", emailData.to);
       return;
     } catch (error: any) {
-      const errorCode = error?.code || error?.response?.status;
-      const errorMsg = error?.message || 'Unknown error';
-      console.warn(`⚠️ SendGrid failed (${errorCode}): ${errorMsg}. Falling back to SMTP...`);
+      const errorMsg = error?.message || "Unknown error";
+      console.warn(`⚠️ Resend failed: ${errorMsg}. Falling back to SMTP...`);
       // Continue to SMTP fallback
     }
-  } else if (sendgridKey) {
-    console.log("sendgridKey ", sendgridKey)
-    console.warn("⚠️ Invalid SendGrid API key format. Using SMTP instead.");
   }
 
   // Fallback to GoDaddy SMTP
@@ -58,7 +58,7 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
     },
     tls: {
       rejectUnauthorized: false, // Accept self-signed certificates
-      ciphers: 'SSLv3' // Enable older SSL/TLS versions if needed
+      ciphers: "SSLv3", // Enable older SSL/TLS versions if needed
     },
     connectionTimeout: 10000, // 10 seconds connection timeout
     greetingTimeout: 10000, // 10 seconds greeting timeout
@@ -82,7 +82,8 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
   } catch (error) {
     console.error("❌ Error sending email via SMTP:", error);
     throw new Error(
-      "Failed to send email: " + (error instanceof Error ? error.message : String(error))
+      "Failed to send email: " +
+        (error instanceof Error ? error.message : String(error))
     );
   }
 }

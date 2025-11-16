@@ -391,7 +391,9 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold mb-2 sm:mb-6">Connect With Us</h2>
+                <h2 className="text-2xl font-bold mb-2 sm:mb-6">
+                  Connect With Us
+                </h2>
                 <div className="grid grid-cols-1 gap-6">
                   <Card className="border-border/40 bg-card/60">
                     <CardContent className="p-6">
@@ -420,7 +422,7 @@ export default function ContactPage() {
                         </div>
                       </div>
                       <p className="text-anixai-blue font-medium">
-                        +91  932 474 4953
+                        +91 932 474 4953
                       </p>
                     </CardContent>
                   </Card>
