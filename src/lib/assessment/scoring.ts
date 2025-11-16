@@ -75,8 +75,8 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-red",
         },
         secondaryCTA: {
-          text: "Download the AI Readiness Playbook",
-          href: "/resources/ai-readiness-playbook",
+          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          href: "tel:+919324744953",
         },
       };
 
@@ -102,8 +102,8 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-amber",
         },
         secondaryCTA: {
-          text: "Request a 90-Day AI Scale-Up Plan",
-          href: "/contact-us?source=assessment-amber-plan",
+          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          href: "tel:+919324744953",
         },
       };
 
@@ -129,8 +129,8 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-green",
         },
         secondaryCTA: {
-          text: "Explore a Multi-Agent Pilot with Anix AI",
-          href: "/contact-us?source=assessment-green-pilot",
+          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          href: "tel:+919324744953",
         },
       };
 
