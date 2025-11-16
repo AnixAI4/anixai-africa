@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import sgMail from "@sendgrid/mail";
 
 interface EmailData {
   from?: string;
@@ -10,25 +11,58 @@ interface EmailData {
 }
 
 /**
- * Sends an email using GoDaddy's SMTP service
+ * Sends an email using SendGrid (preferred for Vercel) or GoDaddy SMTP (fallback)
  * @param emailData - The email data (from, to, subject, text, html)
  * @returns Promise that resolves when the email is sent
  * @throws Error if the email fails to send
  */
 export async function sendEmail(emailData: EmailData): Promise<void> {
-  // Create a transporter using GoDaddy's SMTP settings
+  const fromEmail = emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io";
+  
+  // Try SendGrid first (more reliable on Vercel/serverless)
+  if (process.env.SENDGRID_API_KEY) {
+    try {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      
+      const msg = {
+        to: emailData.to,
+        from: fromEmail,
+        subject: emailData.subject,
+        text: emailData.text,
+        html: emailData.html || emailData.text,
+      };
+
+      await sgMail.send(msg);
+      console.log("Email sent successfully via SendGrid to", emailData.to);
+      return;
+    } catch (error) {
+      console.error("SendGrid error, falling back to SMTP:", error);
+      // Continue to SMTP fallback
+    }
+  }
+
+  // Fallback to GoDaddy SMTP
   const transporter = nodemailer.createTransport({
     host: "smtpout.secureserver.net", // GoDaddy SMTP server
-    port: 465, // Use port 465 for SSL (recommended) or 587 for TLS
-    secure: true, // Use SSL (true for port 465, false for port 587 with secureConnection: true)
+    port: 587, // Use port 587 for TLS (more reliable on Vercel)
+    secure: false, // Use STARTTLS
     auth: {
       user: process.env.GODADDY_EMAIL || "info@anixai.io", // Your GoDaddy email address
       pass: process.env.GODADDY_EMAIL_PASSWORD || "", // Your GoDaddy email password
     },
+    tls: {
+      rejectUnauthorized: false, // Accept self-signed certificates
+      ciphers: 'SSLv3' // Enable older SSL/TLS versions if needed
+    },
+    connectionTimeout: 10000, // 10 seconds connection timeout
+    greetingTimeout: 10000, // 10 seconds greeting timeout
+    socketTimeout: 15000, // 15 seconds socket timeout
+    debug: false, // Set to true for debugging
+    logger: false, // Set to true for logging
   });
 
   const msg = {
-    from: emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io",
+    from: fromEmail,
     to: emailData.to,
     subject: emailData.subject,
     text: emailData.text,
@@ -38,9 +72,9 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
 
   try {
     await transporter.sendMail(msg);
-    console.log("Email sent successfully to", emailData.to);
+    console.log("Email sent successfully via SMTP to", emailData.to);
   } catch (error) {
-    console.error("Error sending email:", error);
+    console.error("Error sending email via SMTP:", error);
     throw new Error(
       "Failed to send email: " + (error instanceof Error ? error.message : String(error))
     );
