@@ -19,10 +19,11 @@ interface EmailData {
 export async function sendEmail(emailData: EmailData): Promise<void> {
   const fromEmail = emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io";
   
-  // Try SendGrid first (more reliable on Vercel/serverless)
-  if (process.env.SENDGRID_API_KEY) {
+  // Try SendGrid first (more reliable on Vercel/serverless) - only if properly configured
+  const sendgridKey = process.env.SENDGRID_API_KEY;
+  if (sendgridKey && sendgridKey.startsWith('SG.') && sendgridKey.length > 20) {
     try {
-      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      sgMail.setApiKey(sendgridKey);
       
       const msg = {
         to: emailData.to,
@@ -33,12 +34,17 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
       };
 
       await sgMail.send(msg);
-      console.log("Email sent successfully via SendGrid to", emailData.to);
+      console.log("✅ Email sent successfully via SendGrid to", emailData.to);
       return;
-    } catch (error) {
-      console.error("SendGrid error, falling back to SMTP:", error);
+    } catch (error: any) {
+      const errorCode = error?.code || error?.response?.status;
+      const errorMsg = error?.message || 'Unknown error';
+      console.warn(`⚠️ SendGrid failed (${errorCode}): ${errorMsg}. Falling back to SMTP...`);
       // Continue to SMTP fallback
     }
+  } else if (sendgridKey) {
+    console.log("sendgridKey ", sendgridKey)
+    console.warn("⚠️ Invalid SendGrid API key format. Using SMTP instead.");
   }
 
   // Fallback to GoDaddy SMTP
@@ -72,9 +78,9 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
 
   try {
     await transporter.sendMail(msg);
-    console.log("Email sent successfully via SMTP to", emailData.to);
+    console.log("✅ Email sent successfully via SMTP to", emailData.to);
   } catch (error) {
-    console.error("Error sending email via SMTP:", error);
+    console.error("❌ Error sending email via SMTP:", error);
     throw new Error(
       "Failed to send email: " + (error instanceof Error ? error.message : String(error))
     );
