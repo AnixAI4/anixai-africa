@@ -4,7 +4,7 @@ import { CybersecurityAssessmentForm } from "@/components/cybersecurity-assessme
 
 export default function CybersecurityAssessmentStartPage() {
   return (
-    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen" onContextMenu={(e) => e.preventDefault()}>
       <div className="container px-4 md:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
