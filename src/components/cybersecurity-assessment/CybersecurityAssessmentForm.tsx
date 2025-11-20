@@ -286,8 +286,21 @@ export function CybersecurityAssessmentForm() {
     }
   };
 
+  const handleOptionClick = async (qNumber: number, value: number) => {
+    const fieldName = `q${qNumber}Score` as keyof CybersecurityAssessmentFormData;
+    setValue(fieldName as any, value);
+    // Auto-advance to next step after a short delay
+    setTimeout(async () => {
+      const isValid = await trigger(fieldName);
+      if (isValid && currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 300);
+  };
+
   return (
-    <Card className="border-border/40 bg-card/60">
+    <Card className="border-border/40 bg-card/60" onContextMenu={(e) => e.preventDefault()}>
       <CardContent className="p-6 md:p-8">
         {/* Progress Indicator */}
         <div className="mb-6">
@@ -492,12 +505,14 @@ export function CybersecurityAssessmentForm() {
                           Number(watchedValues[fieldName]) ===
                           Number(option.value)
                         }
+                        onChange={() => handleOptionClick(qNumber, option.value)}
                         className="w-4 h-4"
                       />
                       <span className="text-base text-foreground">
                         {option.label}
                       </span>
                     </label>
+                        
                   );
                 })}
               </div>
@@ -534,7 +549,8 @@ export function CybersecurityAssessmentForm() {
             >
               Back
             </Button>
-            {currentStep < totalSteps ? (
+            {/* Hide Next button for question steps 2-16, show for other steps */}
+            {currentStep >= 2 && currentStep <= 16 ? null : currentStep < totalSteps ? (
               <Button
                 type="button"
                 onClick={handleNext}

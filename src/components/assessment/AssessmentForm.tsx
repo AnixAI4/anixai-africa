@@ -294,8 +294,54 @@ export function AssessmentForm() {
     setValue("obstacles", updated);
   };
 
+  const handleOptionClick = async (qNumber: number, value: number) => {
+    const fieldName = `q${qNumber}Score` as keyof AssessmentFormData;
+    setValue(fieldName as any, value);
+    // Auto-advance to next step after a short delay
+    setTimeout(async () => {
+      const isValid = await trigger(fieldName);
+      if (isValid && currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 300);
+  };
+
+  const handleCurrentRealityClick = async (value: string) => {
+    setValue("currentReality" as any, value);
+    setTimeout(async () => {
+      const isValid = await trigger("currentReality");
+      if (isValid && currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 300);
+  };
+
+  const handleDesiredRealityClick = async (value: string) => {
+    setValue("desiredReality" as any, value);
+    setTimeout(async () => {
+      const isValid = await trigger("desiredReality");
+      if (isValid && currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 300);
+  };
+
+  const handlePreferredSolutionClick = async (value: string) => {
+    setValue("preferredSolution" as any, value);
+    setTimeout(async () => {
+      const isValid = await trigger("preferredSolution");
+      if (isValid && currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 300);
+  };
+
   return (
-    <Card className="border-border/40 bg-card/60">
+    <Card className="border-border/40 bg-card/60" onContextMenu={(e) => e.preventDefault()}>
       <CardContent className="p-6 md:p-8">
         {/* Progress Indicator */}
         <div className="mb-6">
@@ -458,6 +504,7 @@ export function AssessmentForm() {
                           Number(watchedValues[fieldName]) ===
                           Number(option.value)
                         }
+                        onChange={() => handleOptionClick(qNumber, option.value)}
                         className="w-4 h-4"
                       />
                       <span className="text-base text-foreground">
@@ -521,6 +568,7 @@ export function AssessmentForm() {
                       type="radio"
                       {...register("currentReality")}
                       value={option.value}
+                      onChange={() => handleCurrentRealityClick(option.value)}
                       className="w-4 h-4"
                     />
                     <span className="text-base text-foreground">
@@ -580,6 +628,7 @@ export function AssessmentForm() {
                       type="radio"
                       {...register("desiredReality")}
                       value={option.value}
+                      onChange={() => handleDesiredRealityClick(option.value)}
                       className="w-4 h-4"
                     />
                     <span className="text-base text-foreground">
@@ -673,6 +722,7 @@ export function AssessmentForm() {
                       type="radio"
                       {...register("preferredSolution")}
                       value={option.value}
+                      onChange={() => handlePreferredSolutionClick(option.value)}
                       className="w-4 h-4"
                     />
                     <span className="text-base text-foreground">
@@ -715,7 +765,9 @@ export function AssessmentForm() {
             >
               Back
             </Button>
-            {currentStep < totalSteps ? (
+            {/* Hide Next button for question steps 2-11 (Q1-Q10), 12 (currentReality), 13 (desiredReality), 15 (preferredSolution) */}
+            {/* Keep Next button for step 14 (obstacles - multi-choice) */}
+            {(currentStep >= 2 && currentStep <= 13) || currentStep === 15 ? null : currentStep < totalSteps ? (
               <Button
                 type="button"
                 onClick={handleNext}
