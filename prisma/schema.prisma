@@ -10,7 +10,7 @@ datasource db {
 model AssessmentSubmission {
   id                   String            @id @default(cuid())
   createdAt            DateTime          @default(now())
-  updatedAt            DateTime
+  updatedAt            DateTime          @updatedAt
   firstName            String
   lastName             String
   email                String
@@ -52,7 +52,7 @@ model AssessmentSubmission {
 model ContactSubmission {
   id             String    @id @default(cuid())
   createdAt      DateTime  @default(now())
-  updatedAt      DateTime
+  updatedAt      DateTime  @updatedAt
   firstName      String
   lastName       String
   email          String
@@ -72,7 +72,7 @@ model ContactSubmission {
 model CybersecurityAssessmentSubmission {
   id                   String        @id @default(cuid())
   createdAt            DateTime      @default(now())
-  updatedAt            DateTime
+  updatedAt            DateTime      @updatedAt
   firstName            String
   lastName             String
   email                String
