@@ -7,9 +7,10 @@ interface ScoreGaugeProps {
   score: number;
   percentage: number;
   segment: Segment;
+  maxScore?: number; // Optional max score, defaults to 50 for AI readiness
 }
 
-export function ScoreGauge({ score, percentage, segment }: ScoreGaugeProps) {
+export function ScoreGauge({ score, percentage, segment, maxScore = 50 }: ScoreGaugeProps) {
   const [animatedPercentage, setAnimatedPercentage] = useState(0);
   const pathRef = useRef<SVGPathElement | null>(null);
   const [pathLength, setPathLength] = useState(0);
@@ -107,7 +108,7 @@ export function ScoreGauge({ score, percentage, segment }: ScoreGaugeProps) {
               {Math.round(animatedPercentage)}%
             </div>
             <div className="text-sm text-muted-foreground mt-1">
-              Score: {score}/50
+              Score: {score}/{maxScore}
             </div>
           </div>
         </div>

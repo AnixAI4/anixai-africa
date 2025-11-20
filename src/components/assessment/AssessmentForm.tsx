@@ -124,7 +124,7 @@ const QUESTIONS = [
   },
   {
     id: "q10",
-    text: "Do you have a structured plan to drive user adoption, training, and culture change for AI/GenAI solutions (beyond just deploying the tech)?",
+    text: "To what extent do you have and follow a structured plan to drive user adoption, training, and culture change for AI/GenAI solutions?",
   },
 ];
 

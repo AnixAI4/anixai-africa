@@ -9,6 +9,8 @@ export async function GET(request: NextRequest) {
     const industry = searchParams.get("industry");
     const role = searchParams.get("role");
     const search = searchParams.get("search");
+    const sortBy = searchParams.get("sortBy") || "date";
+    const sortOrder = searchParams.get("sortOrder") || "desc";
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "50");
     const skip = (page - 1) * limit;
@@ -37,11 +39,21 @@ export async function GET(request: NextRequest) {
       ];
     }
 
+    // Build orderBy clause
+    let orderBy: any = { createdAt: "desc" };
+    if (sortBy === "score") {
+      orderBy = { totalScore: sortOrder };
+    } else if (sortBy === "segment") {
+      orderBy = { segment: sortOrder };
+    } else {
+      orderBy = { createdAt: sortOrder };
+    }
+
     // Get submissions and total count
     const [submissions, total] = await Promise.all([
       prisma.assessmentSubmission.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy,
         skip,
         take: limit,
         select: {

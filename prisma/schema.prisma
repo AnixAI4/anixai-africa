@@ -8,9 +8,9 @@ datasource db {
 }
 
 model AssessmentSubmission {
-  id                   String            @id @default(uuid())
+  id                   String            @id
   createdAt            DateTime          @default(now())
-  updatedAt            DateTime          @updatedAt
+  updatedAt            DateTime
   firstName            String
   lastName             String
   email                String
@@ -43,25 +43,116 @@ model AssessmentSubmission {
   callBookedAt         DateTime?
   marketingConsent     Boolean           @default(false)
 
-  @@index([email])
-  @@index([segment])
   @@index([createdAt])
+  @@index([email])
   @@index([industry])
+  @@index([segment])
 }
 
-enum Segment {
+model ContactSubmission {
+  id             String    @id
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime
+  firstName      String
+  lastName       String
+  email          String
+  phone          String
+  company        String
+  interest       String
+  aiJourneyStage String
+  message        String
+  replied        Boolean   @default(false)
+  repliedAt      DateTime?
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([replied])
+}
+
+model CybersecurityAssessmentSubmission {
+  id                   String        @id
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime
+  firstName            String
+  lastName             String
+  email                String
+  company              String
+  role                 CyberRole
+  industry             CyberIndustry
+  q1Score              Int
+  q2Score              Int
+  q3Score              Int
+  q4Score              Int
+  q5Score              Int
+  q6Score              Int
+  q7Score              Int
+  q8Score              Int
+  q9Score              Int
+  q10Score             Int
+  q11Score             Int
+  q12Score             Int
+  q13Score             Int
+  q14Score             Int
+  q15Score             Int
+  openComments         String?
+  totalScore           Int
+  scorePercentage      Float
+  segment              CyberSegment
+  emailSequenceStarted Boolean       @default(false)
+  emailSequenceStep    Int           @default(0)
+  nextEmailDate        DateTime?
+  lastEmailSentAt      DateTime?
+  callBooked           Boolean       @default(false)
+  callBookedAt         DateTime?
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([industry])
+  @@index([segment])
+}
+
+enum CurrentReality {
+  JUST_EXPLORING
+  FEW_PILOTS
+  SOME_IN_PRODUCTION
+  CORE_PRODUCTS_PROCESSES
+  AI_NATIVE
+}
+
+enum CyberIndustry {
+  TELECOM
+  BFSI
+  MANUFACTURING
+  EDUCATION
+  GOVERNMENT
+  HEALTHCARE
+  TECHNOLOGY
+  OTHER
+}
+
+enum CyberRole {
+  CXO
+  CTO_CIO
+  CISO
+  DIRECTOR
+  SECURITY_DIRECTOR
+  HEAD_OF_AI_DIGITAL
+  ENTERPRISE_ARCHITECT
+  OTHER
+}
+
+enum CyberSegment {
   RED
   AMBER
   GREEN
 }
 
-enum Role {
-  CXO
-  CTO_CIO
-  DIRECTOR
-  HEAD_OF_AI_DIGITAL
-  ENTERPRISE_ARCHITECT
-  OTHER
+enum DesiredReality {
+  CLEAR_STRATEGY
+  THREE_TO_FIVE_SOLUTIONS
+  CENTER_OF_EXCELLENCE
+  MULTI_AGENT_AUTOMATION
+  AI_NATIVE_ORGANISATION
 }
 
 enum Industry {
@@ -74,22 +165,6 @@ enum Industry {
   OTHER
 }
 
-enum CurrentReality {
-  JUST_EXPLORING
-  FEW_PILOTS
-  SOME_IN_PRODUCTION
-  CORE_PRODUCTS_PROCESSES
-  AI_NATIVE
-}
-
-enum DesiredReality {
-  CLEAR_STRATEGY
-  THREE_TO_FIVE_SOLUTIONS
-  CENTER_OF_EXCELLENCE
-  MULTI_AGENT_AUTOMATION
-  AI_NATIVE_ORGANISATION
-}
-
 enum PreferredSolution {
   SELF_PACED_PLAYBOOKS
   EXECUTIVE_WORKSHOPS
@@ -98,24 +173,17 @@ enum PreferredSolution {
   NOT_SURE
 }
 
-model ContactSubmission {
-  id              String   @id @default(uuid())
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  
-  firstName       String
-  lastName        String
-  email           String
-  phone           String
-  company         String
-  interest        String
-  aiJourneyStage  String
-  message         String   @db.Text
-  
-  replied         Boolean  @default(false)
-  repliedAt       DateTime?
-  
-  @@index([email])
-  @@index([createdAt])
-  @@index([replied])
+enum Role {
+  CXO
+  CTO_CIO
+  DIRECTOR
+  HEAD_OF_AI_DIGITAL
+  ENTERPRISE_ARCHITECT
+  OTHER
+}
+
+enum Segment {
+  RED
+  AMBER
+  GREEN
 }
