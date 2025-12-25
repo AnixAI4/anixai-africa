@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import * as fs from "fs";
 
 interface EmailData {
   from?: string;
@@ -26,12 +27,28 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
     try {
       const resend = new Resend(resendKey);
 
+      // Convert file attachments to base64 for Resend
+      const resendAttachments = emailData.attachments?.map((attachment) => {
+        try {
+          const fileContent = fs.readFileSync(attachment.path);
+          console.log(`📎 Successfully read attachment: ${attachment.filename}`);
+          return {
+            filename: attachment.filename,
+            content: fileContent,
+          };
+        } catch (error) {
+          console.error(`❌ Failed to read attachment ${attachment.filename}:`, error);
+          throw new Error(`Failed to read attachment: ${attachment.filename}`);
+        }
+      }) || [];
+
       const { data, error } = await resend.emails.send({
         from: fromEmail,
         to: emailData.to,
         subject: emailData.subject,
         html: emailData.html || emailData.text,
         text: emailData.text,
+        attachments: resendAttachments,
       });
 
       if (error) {

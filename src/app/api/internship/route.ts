@@ -71,10 +71,16 @@ export async function POST(request: NextRequest) {
           filename: "code_of_conduct.docx",
           path: wordFilePath,
         });
+        console.log("✅ Code of conduct file found and added to attachments");
       } else {
-        console.warn("Code of conduct file not found at:", wordFilePath);
+        console.warn("❌ Code of conduct file not found at:", wordFilePath);
       }
     }
+
+    console.log(`📎 Total attachments: ${attachments.length}`);
+    attachments.forEach((att, index) => {
+      console.log(`📎 Attachment ${index + 1}: ${att.filename} at ${att.path}`);
+    });
 
     // Send email with attachments
     await sendEmail({
@@ -162,19 +168,22 @@ function generateOfferLetterPDF(
   const logoHeight = 23; // Adjust to fit within 30mm banner height
 
   // Add AnixAI logo on the left
-  const logoPath = path.join(process.cwd(), "public", "images/anixlogo.png"); // Path to your logo
-  const fs = require("fs");
-  const logoData = fs.readFileSync(logoPath).toString("base64");
-  pdf.addImage(
-    logoData,
-    "PNG",
-    logoStartX,
-    logoStartY,
-    logoWidth,
-    logoHeight,
-    undefined,
-    "FAST"
-  );
+  const logoPath = path.join(process.cwd(), "public", "images", "anixlogo.png"); // Fixed path
+  if (fs.existsSync(logoPath)) {
+    const logoData = fs.readFileSync(logoPath).toString("base64");
+    pdf.addImage(
+      logoData,
+      "PNG",
+      logoStartX,
+      logoStartY,
+      logoWidth,
+      logoHeight,
+      undefined,
+      "FAST"
+    );
+  } else {
+    console.warn("Logo file not found at:", logoPath);
+  }
 
   // Contact information positioning
   const contactX = pageWidth - 35;
