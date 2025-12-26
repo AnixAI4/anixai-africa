@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function AIReadinessAssessmentPage() {
   // A/B testable headlines - using readiness variant by default
-  const headlineVariant = "readiness"; // Can be changed to "frustration" for A/B testing
+  const headlineVariant = "readiness";
   
   return <LandingPageView headlineVariant={headlineVariant} />;
 }

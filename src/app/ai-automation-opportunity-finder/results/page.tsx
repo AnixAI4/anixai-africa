@@ -1,0 +1,247 @@
+"use client";
+
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Download, Mail } from "lucide-react";
+import Link from "next/link";
+import axios from "axios";
+import { ResultsDashboard } from "@/components/automation-opportunity/ResultsDashboard";
+import type { AutomationAnalysisResult } from "@/types/automation-opportunity";
+
+interface ResultsData {
+  id: string;
+  analysis: AutomationAnalysisResult;
+  generatedAt: string;
+  status: "completed" | "processing" | "failed";
+}
+
+function ResultsContent() {
+  const searchParams = useSearchParams();
+  const [results, setResults] = useState<ResultsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = searchParams.get("id");
+    if (!id) {
+      setError("Analysis ID not found");
+      setLoading(false);
+      return;
+    }
+
+    axios
+      .get(`/api/automation-opportunity/results/${id}`)
+      .then((response) => {
+        setResults(response.data);
+      })
+      .catch((err) => {
+        console.error("Error fetching results:", err);
+        setError("Failed to load automation analysis results");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [searchParams]);
+
+  const handleDownloadPDF = async () => {
+    if (!results) return;
+    
+    try {
+      const response = await axios.get(`/api/automation-opportunity/results/${results.id}/pdf`, {
+        responseType: 'blob'
+      });
+      
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `automation-analysis-${results.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      alert('Failed to download PDF. Please try again.');
+    }
+  };
+
+  const handleEmailShare = async () => {
+    if (!results) return;
+    
+    const email = prompt("Enter email address to share results:");
+    if (!email) return;
+    
+    try {
+      await axios.post(`/api/automation-opportunity/results/${results.id}/share`, {
+        email: email
+      });
+      alert("Results shared successfully!");
+    } catch (error) {
+      console.error('Error sharing results:', error);
+      alert('Failed to share results. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+        <div className="container px-4 md:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading your automation analysis...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !results) {
+    return (
+      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+        <div className="container px-4 md:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-2xl font-bold mb-4">Error</h1>
+            <p className="text-muted-foreground mb-6">
+              {error || "Automation analysis results not found"}
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Link href="/ai-automation-opportunity-finder">
+                <Button variant="outline">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Landing
+                </Button>
+              </Link>
+              <Link href="/ai-automation-opportunity-finder/start">
+                <Button>Start New Analysis</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (results.status === "processing") {
+    return (
+      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+        <div className="container px-4 md:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+            <h1 className="text-2xl font-bold mb-4">Analysis in Progress</h1>
+            <p className="text-muted-foreground mb-6">
+              Our AI is analyzing your process data and generating automation opportunities. 
+              This usually takes 2-3 minutes.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              You can bookmark this page and return later, or wait for the analysis to complete.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (results.status === "failed") {
+    return (
+      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+        <div className="container px-4 md:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-2xl font-bold mb-4">Analysis Failed</h1>
+            <p className="text-muted-foreground mb-6">
+              We encountered an error while analyzing your process data. 
+              Please try submitting your information again.
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Link href="/ai-automation-opportunity-finder">
+                <Button variant="outline">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Landing
+                </Button>
+              </Link>
+              <Link href="/ai-automation-opportunity-finder/start">
+                <Button>Try Again</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen" onContextMenu={(e) => e.preventDefault()}>
+      <div className="container px-4 md:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Navigation */}
+          <div className="mb-6">
+            <Link href="/ai-automation-opportunity-finder">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Landing
+              </Button>
+            </Link>
+          </div>
+
+          {/* Results Dashboard */}
+          <ResultsDashboard
+            analysis={results.analysis}
+            onDownloadPDF={handleDownloadPDF}
+            onEmailShare={handleEmailShare}
+          />
+
+          {/* Share Results */}
+          <div className="mt-8 text-center">
+            <Card className="border-border/40 bg-card/60">
+              <CardContent className="p-6">
+                <h3 className="font-semibold mb-2">Share Your Results</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Want to share these automation opportunities with your team?
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={handleEmailShare} variant="outline" size="sm">
+                    <Mail className="w-4 h-4 mr-2" />
+                    Email Results
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      navigator.clipboard.writeText(window.location.href);
+                      alert("Results link copied to clipboard!");
+                    }}
+                    variant="outline"
+                    size="sm"
+                  >
+                    Copy Link
+                  </Button>
+                  <Button onClick={handleDownloadPDF} size="sm">
+                    <Download className="w-4 h-4 mr-2" />
+                    Download PDF
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function AutomationOpportunityResultsPage() {
+  return (
+    <Suspense fallback={
+      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
+        <div className="container px-4 md:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading your automation analysis...</p>
+          </div>
+        </div>
+      </section>
+    }>
+      <ResultsContent />
+    </Suspense>
+  );
+}

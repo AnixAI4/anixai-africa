@@ -111,6 +111,37 @@ model CybersecurityAssessmentSubmission {
   @@index([segment])
 }
 
+model AutomationAnalysis {
+  id                    String   @id @default(cuid())
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  
+  // Contact Information
+  firstName            String
+  lastName             String
+  email                String
+  company              String
+  role                 String
+  industry             String
+  
+  // Process Data
+  processData          Json     // Stores the complete process information
+  
+  // Analysis Results
+  analysisResults      Json     // Stores the AI analysis and ROI calculations
+  
+  // Status and Metadata
+  status               String   @default("processing") // processing, completed, failed
+  processingStartedAt  DateTime?
+  processingCompletedAt DateTime?
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([industry])
+  @@index([status])
+  @@map("automation_analyses")
+}
+
 enum CurrentReality {
   JUST_EXPLORING
   FEW_PILOTS
