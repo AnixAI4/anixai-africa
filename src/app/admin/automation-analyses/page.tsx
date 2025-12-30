@@ -793,7 +793,7 @@ export default function AdminAutomationAnalysesPage() {
                   {selectedAnalysis.status === "completed" && (
                     <Button
                       onClick={() =>
-                        window.open(`/ai-automation-opportunity-finder/results/${selectedAnalysis.id}`, "_blank")
+                        window.open(`/ai-automation-opportunity-finder/results?id=${selectedAnalysis.id}`, "_blank")
                       }
                     >
                       View Results

@@ -207,6 +207,8 @@ export function AutomationOpportunityForm() {
 
       const response = await axios.post("/api/automation-opportunity/submit", {
         formData: cleanedData,
+      }, {
+        timeout: 10000, // 10 second timeout for form submission
       });
       
       // Clear saved progress on successful submission
@@ -216,9 +218,17 @@ export function AutomationOpportunityForm() {
       router.push(`/ai-automation-opportunity-finder/results?id=${response.data.id}`);
     } catch (error: any) {
       console.error("Submission error:", error);
-      const errorMessage = error.response?.data?.error || 
-                          error.response?.data?.message ||
-                          "Failed to submit analysis request. Please try again.";
+      
+      let errorMessage = "Failed to submit analysis request. Please try again.";
+      
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        errorMessage = "Request timed out. Please check your connection and try again.";
+      } else if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      }
+      
       alert(errorMessage);
       setIsSubmitting(false);
     }

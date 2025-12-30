@@ -167,34 +167,40 @@ export function Header() {
             {/* <ServicesNav /> */}
             <Link
               href="/services"
-              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
             >
               Services
             </Link>
             <IndustriesNav />
             <Link
               href="/work"
-              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
             >
               Work
             </Link>
             <Link
               href="/company"
-              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
             >
               Company
             </Link>
             <Link
               href="/blog"
-              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
             >
               Blog
             </Link>
             <Link
               href="/resources"
-              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
             >
               Resources
+            </Link>
+            <Link
+              href="/ai-assessments"
+              className="text-sm font-medium text-foreground hover:text-blue-500 transition-colors"
+            >
+              AI Assessments
             </Link>
           </nav>
         </div>
@@ -404,6 +410,13 @@ export function Header() {
               onClick={closeMobileMenu}
             >
               Resources
+            </Link>
+            <Link
+              href="/ai-assessments"
+              className="text-sm font-medium text-foreground hover:text-anixai-blue transition-colors"
+              onClick={closeMobileMenu}
+            >
+              AI Assessments
             </Link>
             <Link href="/contact-us" onClick={closeMobileMenu}>
               <Button className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-full text-white px-6 hover:opacity-90 w-full">

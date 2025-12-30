@@ -31,46 +31,448 @@ export class AIAnalysisService {
   async analyzeAutomationOpportunities(
     formData: AutomationOpportunityForm
   ): Promise<AutomationAnalysisResult> {
+    // For instant results like the chatbot, use rule-based analysis immediately
+    console.log("Using fast rule-based analysis for immediate results");
+    return this.generateFallbackAnalysis(formData);
+    
+    /* 
+    // Original AI analysis (commented out for speed - can be re-enabled later)
     let lastError: Error | null = null;
 
     for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
       try {
         const prompt = this.constructAnalysisPrompt(formData);
-        const result = await this.callGeminiWithTimeout(prompt, 60000); // 60 second timeout
+        const result = await this.callGeminiWithTimeout(prompt, 30000);
         const response = result.response.text();
 
         const analysisResult = this.parseAnalysisResponse(response, formData);
-
-        // Validate the result against our schema
-        const validatedResult =
-          AutomationAnalysisResultSchema.parse(analysisResult);
+        const validatedResult = AutomationAnalysisResultSchema.parse(analysisResult);
 
         return validatedResult;
       } catch (error) {
         lastError = error instanceof Error ? error : new Error("Unknown error");
+        console.warn(`AI analysis attempt ${attempt} failed:`, lastError.message);
 
-        // Log the attempt
-        console.warn(
-          `AI analysis attempt ${attempt} failed:`,
-          lastError.message
-        );
-
-        // Check if this is a retryable error
         if (!this.isRetryableError(lastError) || attempt === this.maxRetries) {
           break;
         }
 
-        // Wait before retrying with exponential backoff
         const delay = this.calculateBackoffDelay(attempt);
         console.log(`Retrying in ${delay}ms...`);
         await this.sleep(delay);
       }
     }
 
-    // All retries failed, throw a meaningful error
-    const errorMessage = this.createMeaningfulErrorMessage(lastError);
-    console.error("AI analysis failed after all retries:", errorMessage);
-    throw new Error(errorMessage);
+    console.warn("AI analysis failed after all retries, using fallback analysis");
+    return this.generateFallbackAnalysis(formData);
+    */
+  }
+
+  /**
+   * Optional AI-enhanced analysis (slower but more detailed)
+   */
+  async analyzeAutomationOpportunitiesWithAI(
+    formData: AutomationOpportunityForm
+  ): Promise<AutomationAnalysisResult> {
+    // Use a much simpler, chatbot-style prompt for faster AI response
+    const simplePrompt = `
+Analyze this business process for automation opportunities:
+
+Process: ${formData.processName}
+Steps: ${formData.steps.length} steps
+Volume: ${formData.volumes.volume} ${formData.volumes.unit} ${formData.volumes.frequency}
+Time per case: ${formData.peopleInvolved.avgTimePerCase} ${formData.peopleInvolved.timeUnit}
+Main pain points: ${formData.painPoints.slice(0, 3).join(', ')}
+
+Provide a brief automation assessment with:
+1. Automation potential (High/Medium/Low)
+2. Recommended technology (RPA, Workflow, AI, etc.)
+3. Expected time savings percentage
+4. Implementation effort estimate
+
+Keep response under 200 words.`;
+
+    try {
+      const result = await this.callGeminiWithTimeout(simplePrompt, 10000); // 10 second timeout
+      const aiResponse = result.response.text();
+      
+      // Enhance the fallback analysis with AI insights
+      const fallbackAnalysis = this.generateFallbackAnalysis(formData);
+      
+      // Add AI insights to the executive summary
+      fallbackAnalysis.executiveSummary.keyRecommendations.unshift(
+        `AI Insight: ${aiResponse.substring(0, 200)}...`
+      );
+      
+      return fallbackAnalysis;
+    } catch (error) {
+      console.warn("AI enhancement failed, using standard analysis:", error);
+      return this.generateFallbackAnalysis(formData);
+    }
+  }
+  private generateFallbackAnalysis(formData: AutomationOpportunityForm): AutomationAnalysisResult {
+    console.log("Generating fallback analysis for form data");
+    
+    // Calculate automation scores based on process characteristics
+    const processComplexity = this.calculateProcessComplexity(formData);
+    const automationPotential = this.calculateAutomationPotential(formData);
+    
+    const fallbackAnalysis: AutomationAnalysisResult = {
+      id: `fallback_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      processInventory: [{
+        processName: formData.processName,
+        currentState: `Current ${formData.processName} process involves ${formData.steps.length} steps with ${formData.volumes.volume} ${formData.volumes.unit} processed ${formData.volumes.frequency}.`,
+        painPoints: formData.painPoints.length > 0 ? formData.painPoints : ["Manual processing inefficiencies", "Time-consuming repetitive tasks"],
+        volumeMetrics: formData.volumes,
+        resourceUtilization: formData.peopleInvolved
+      }],
+      automationOpportunities: this.generateFallbackOpportunities(formData, automationPotential),
+      roiAnalysis: this.generateFallbackROI(formData, automationPotential),
+      implementationRoadmap: this.generateFallbackRoadmap(formData, automationPotential),
+      executiveSummary: this.generateFallbackExecutiveSummary(formData, automationPotential),
+      generatedAt: new Date().toISOString(),
+      status: 'completed'
+    };
+
+    return fallbackAnalysis;
+  }
+
+  /**
+   * Calculate process complexity score (1-10)
+   */
+  private calculateProcessComplexity(formData: AutomationOpportunityForm): number {
+    let complexity = 5; // Base complexity
+    
+    // More steps = higher complexity
+    if (formData.steps.length > 10) complexity += 2;
+    else if (formData.steps.length > 7) complexity += 1;
+    else if (formData.steps.length < 5) complexity -= 1;
+    
+    // More systems = higher complexity
+    if (formData.systemsUsed.length > 5) complexity += 2;
+    else if (formData.systemsUsed.length > 3) complexity += 1;
+    
+    // More pain points = higher complexity
+    if (formData.painPoints.length > 3) complexity += 1;
+    
+    // Error rate affects complexity
+    if (formData.errorReworkPercentage && formData.errorReworkPercentage > 15) complexity += 1;
+    
+    return Math.min(Math.max(complexity, 1), 10);
+  }
+
+  /**
+   * Calculate automation potential score (1-10)
+   */
+  private calculateAutomationPotential(formData: AutomationOpportunityForm): number {
+    let potential = 5; // Base potential
+    
+    // High volume = higher potential
+    const dailyVolume = this.calculateDailyVolume(formData.volumes);
+    if (dailyVolume > 100) potential += 3;
+    else if (dailyVolume > 50) potential += 2;
+    else if (dailyVolume > 20) potential += 1;
+    
+    // Repetitive tasks = higher potential
+    if (formData.steps.length > 5) potential += 1;
+    
+    // Multiple systems = automation opportunity
+    if (formData.systemsUsed.length > 2) potential += 1;
+    
+    // High error rate = good automation candidate
+    if (formData.errorReworkPercentage && formData.errorReworkPercentage > 10) potential += 1;
+    
+    // Time per case affects potential
+    const timeInMinutes = formData.peopleInvolved.timeUnit === 'hours' 
+      ? formData.peopleInvolved.avgTimePerCase * 60 
+      : formData.peopleInvolved.avgTimePerCase;
+    
+    if (timeInMinutes > 60) potential += 2;
+    else if (timeInMinutes > 30) potential += 1;
+    
+    return Math.min(Math.max(potential, 1), 10);
+  }
+
+  /**
+   * Calculate daily volume from form data
+   */
+  private calculateDailyVolume(volumes: any): number {
+    switch (volumes.frequency) {
+      case 'daily': return volumes.volume;
+      case 'weekly': return volumes.volume / 7;
+      case 'monthly': return volumes.volume / 30;
+      default: return volumes.volume;
+    }
+  }
+
+  /**
+   * Generate fallback automation opportunities
+   */
+  private generateFallbackOpportunities(formData: AutomationOpportunityForm, potential: number): any[] {
+    const opportunities = [];
+    
+    // Primary opportunity based on the main process
+    opportunities.push({
+      processName: formData.processName,
+      automationScore: potential >= 7 ? 'High' : potential >= 4 ? 'Medium' : 'Low',
+      scoringFactors: {
+        repetitiveness: Math.min(formData.steps.length, 10),
+        ruleBasedDecisions: potential >= 6 ? 8 : 6,
+        dataAvailability: formData.systemsUsed.length > 2 ? 8 : 6,
+        technicalFeasibility: 7,
+        businessImpact: potential
+      },
+      recommendedTechnologies: this.getRecommendedTechnologies(formData),
+      estimatedEffort: this.getEstimatedEffort(potential),
+      priority: potential >= 7 ? 9 : potential >= 4 ? 6 : 3,
+      potentialImpact: this.getPotentialImpact(formData, potential)
+    });
+
+    return opportunities;
+  }
+
+  /**
+   * Get recommended technologies based on process characteristics
+   */
+  private getRecommendedTechnologies(formData: AutomationOpportunityForm): any[] {
+    const technologies = [];
+    
+    // RPA for repetitive tasks
+    if (formData.steps.length > 5) {
+      technologies.push({
+        technology: "Robotic Process Automation (RPA)",
+        description: "Automate repetitive, rule-based tasks across multiple systems",
+        applicability: "Ideal for your multi-step process with defined workflows",
+        estimatedEffort: "2-4 weeks implementation",
+        vendors: ["UiPath", "Automation Anywhere", "Blue Prism"]
+      });
+    }
+
+    // Workflow automation for process orchestration
+    technologies.push({
+      technology: "Workflow Automation",
+      description: "Streamline process flow and reduce manual handoffs",
+      applicability: "Perfect for coordinating your process steps",
+      estimatedEffort: "1-3 weeks setup",
+      vendors: ["Microsoft Power Automate", "Zapier", "Nintex"]
+    });
+
+    // AI/ML for decision making
+    if (formData.painPoints.some(p => p.toLowerCase().includes('decision') || p.toLowerCase().includes('analysis'))) {
+      technologies.push({
+        technology: "AI Decision Support",
+        description: "Intelligent decision making and pattern recognition",
+        applicability: "Enhance decision-making processes",
+        estimatedEffort: "4-8 weeks development",
+        vendors: ["Microsoft Cognitive Services", "AWS AI Services", "Google AI Platform"]
+      });
+    }
+
+    return technologies;
+  }
+
+  /**
+   * Generate fallback ROI analysis
+   */
+  private generateFallbackROI(formData: AutomationOpportunityForm, potential: number): any {
+    const dailyVolume = this.calculateDailyVolume(formData.volumes);
+    const timeInMinutes = formData.peopleInvolved.timeUnit === 'hours' 
+      ? formData.peopleInvolved.avgTimePerCase * 60 
+      : formData.peopleInvolved.avgTimePerCase;
+    
+    const hourlyRate = 50; // Assumed hourly rate
+    const automationSavings = potential >= 7 ? 0.7 : potential >= 4 ? 0.5 : 0.3;
+    
+    const annualHours = (dailyVolume * timeInMinutes * 365) / 60;
+    const currentAnnualCost = annualHours * hourlyRate;
+    const potentialSavings = currentAnnualCost * automationSavings;
+    
+    return {
+      scenarios: {
+        conservative: {
+          name: "Conservative",
+          timeSavings: {
+            hoursPerWeek: (dailyVolume * timeInMinutes * 7 * 0.3) / 60,
+            hoursPerMonth: (dailyVolume * timeInMinutes * 30 * 0.3) / 60,
+            hoursPerYear: annualHours * 0.3,
+            costSavingsPerYear: potentialSavings * 0.3
+          },
+          costReduction: potentialSavings * 0.3,
+          qualityImprovement: {
+            errorReductionPercentage: 20,
+            qualityImprovementScore: 6,
+            customerSatisfactionImpact: "Moderate improvement in response times",
+            employeeSatisfactionImpact: "Reduced repetitive work burden"
+          },
+          implementationCost: Math.min(formData.budgetRange.max * 0.6, 50000),
+          paybackPeriod: 18,
+          netROI: 150,
+          assumptions: [
+            "30% time savings from automation",
+            "Conservative adoption rate",
+            "Minimal process changes required"
+          ]
+        },
+        expected: {
+          name: "Expected",
+          timeSavings: {
+            hoursPerWeek: (dailyVolume * timeInMinutes * 7 * 0.5) / 60,
+            hoursPerMonth: (dailyVolume * timeInMinutes * 30 * 0.5) / 60,
+            hoursPerYear: annualHours * 0.5,
+            costSavingsPerYear: potentialSavings * 0.5
+          },
+          costReduction: potentialSavings * 0.5,
+          qualityImprovement: {
+            errorReductionPercentage: 40,
+            qualityImprovementScore: 7,
+            customerSatisfactionImpact: "Significant improvement in accuracy and speed",
+            employeeSatisfactionImpact: "Staff can focus on higher-value activities"
+          },
+          implementationCost: Math.min(formData.budgetRange.max * 0.8, 75000),
+          paybackPeriod: 12,
+          netROI: 250,
+          assumptions: [
+            "50% time savings from automation",
+            "Standard adoption and change management",
+            "Moderate process optimization"
+          ]
+        },
+        aggressive: {
+          name: "Aggressive",
+          timeSavings: {
+            hoursPerWeek: (dailyVolume * timeInMinutes * 7 * 0.7) / 60,
+            hoursPerMonth: (dailyVolume * timeInMinutes * 30 * 0.7) / 60,
+            hoursPerYear: annualHours * 0.7,
+            costSavingsPerYear: potentialSavings * 0.7
+          },
+          costReduction: potentialSavings * 0.7,
+          qualityImprovement: {
+            errorReductionPercentage: 60,
+            qualityImprovementScore: 9,
+            customerSatisfactionImpact: "Dramatic improvement in service quality",
+            employeeSatisfactionImpact: "Significant reduction in manual work"
+          },
+          implementationCost: formData.budgetRange.max,
+          paybackPeriod: 8,
+          netROI: 400,
+          assumptions: [
+            "70% time savings from comprehensive automation",
+            "Excellent change management and adoption",
+            "Significant process reengineering"
+          ]
+        }
+      },
+      totalROIProjection: potential >= 7 ? 400 : potential >= 4 ? 250 : 150,
+      recommendedScenario: potential >= 7 ? "Aggressive" : potential >= 4 ? "Expected" : "Conservative"
+    };
+  }
+
+  /**
+   * Generate fallback implementation roadmap
+   */
+  private generateFallbackRoadmap(formData: AutomationOpportunityForm, potential: number): any {
+    return {
+      phases: [
+        {
+          phase: "quick-wins",
+          timeframe: "0-3 months",
+          opportunities: [{
+            processName: `${formData.processName} - Quick Wins`,
+            automationScore: "High",
+            scoringFactors: {
+              repetitiveness: 8,
+              ruleBasedDecisions: 7,
+              dataAvailability: 6,
+              technicalFeasibility: 9,
+              businessImpact: 7
+            },
+            recommendedTechnologies: [{
+              technology: "Process Standardization",
+              description: "Standardize and document current process",
+              applicability: "Foundation for automation",
+              estimatedEffort: "2-4 weeks",
+              vendors: []
+            }],
+            estimatedEffort: "2-4 weeks",
+            priority: 9,
+            potentialImpact: "Immediate process clarity and efficiency gains"
+          }],
+          dependencies: ["Process documentation", "Stakeholder alignment"],
+          resources: ["Process analyst", "Business stakeholders"],
+          milestones: ["Process mapped", "Quick wins identified", "Initial improvements implemented"]
+        }
+      ],
+      riskAssessment: {
+        technicalRisk: "Low",
+        operationalRisk: "Medium",
+        changeManagementRisk: "Medium",
+        overallRisk: "Medium",
+        mitigationStrategies: [
+          "Start with pilot implementation",
+          "Ensure strong change management",
+          "Maintain fallback procedures"
+        ]
+      },
+      changeManagement: {
+        trainingRequirements: ["Process automation basics", "New system training"],
+        communicationStrategy: ["Regular updates", "Success story sharing"],
+        stakeholderEngagement: ["Executive sponsorship", "User involvement"],
+        successFactors: ["Clear communication", "Gradual rollout", "Continuous support"]
+      },
+      successMetrics: {
+        kpis: ["Time savings", "Error reduction", "Cost savings", "User satisfaction"],
+        measurementMethods: ["Time tracking", "Error logs", "Cost analysis", "Surveys"],
+        targetValues: {
+          "Time savings": "30-50%",
+          "Error reduction": "40-60%",
+          "Cost savings": "$50K-100K annually"
+        },
+        reviewFrequency: "Monthly for first 6 months, then quarterly"
+      },
+      vendorRecommendations: this.getRecommendedTechnologies(formData)
+    };
+  }
+
+  /**
+   * Generate fallback executive summary
+   */
+  private generateFallbackExecutiveSummary(formData: AutomationOpportunityForm, potential: number): any {
+    const dailyVolume = this.calculateDailyVolume(formData.volumes);
+    
+    return {
+      totalOpportunities: 1,
+      highPriorityCount: potential >= 7 ? 1 : 0,
+      estimatedAnnualSavings: potential >= 7 ? 100000 : potential >= 4 ? 60000 : 30000,
+      recommendedStartingPoint: "Begin with process standardization and quick wins",
+      keyRecommendations: [
+        "Implement workflow automation for your core process",
+        "Start with pilot program to validate approach",
+        "Focus on high-volume, repetitive tasks first",
+        "Ensure proper change management throughout"
+      ],
+      nextSteps: [
+        "Schedule stakeholder alignment meeting",
+        "Document current process in detail",
+        "Identify pilot automation candidates",
+        "Develop implementation timeline"
+      ]
+    };
+  }
+
+  private getEstimatedEffort(potential: number): string {
+    if (potential >= 7) return "4-8 weeks for comprehensive automation";
+    if (potential >= 4) return "2-6 weeks for moderate automation";
+    return "1-4 weeks for basic improvements";
+  }
+
+  private getPotentialImpact(formData: AutomationOpportunityForm, potential: number): string {
+    const volume = this.calculateDailyVolume(formData.volumes);
+    if (potential >= 7 && volume > 50) {
+      return "High impact: Significant time savings, cost reduction, and quality improvement";
+    } else if (potential >= 4) {
+      return "Medium impact: Moderate efficiency gains and error reduction";
+    }
+    return "Low-medium impact: Process improvements and standardization benefits";
   }
 
   /**

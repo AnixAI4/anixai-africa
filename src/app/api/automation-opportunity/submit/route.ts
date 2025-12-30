@@ -104,7 +104,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       id: submission.id,
       status: "success",
-      message: "Analysis started successfully. You will be redirected to view results.",
+      message: "Analysis request submitted successfully! Redirecting to results...",
+      estimatedTime: "30-60 seconds",
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

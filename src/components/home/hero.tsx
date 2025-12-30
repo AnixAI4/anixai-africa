@@ -137,13 +137,13 @@ export function HomeHero() {
                   </Button>
                 </Link>
 
-                {/* New CTA: Readiness Assessment */}
-                <Link href="/ai-readiness-assessment">
+                {/* New CTA: AI Assessments */}
+                <Link href="/ai-assessments">
                   <Button
                     variant="outline"
                     className="rounded-full border-white/20 bg-background/40 backdrop-blur-sm text-white px-10 py-5 text-xl font-semibold hover:bg-background/60"
                   >
-                    Take Readiness Assessment
+                    Explore AI Assessments
                   </Button>
                 </Link>
               </div>

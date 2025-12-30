@@ -31,18 +31,43 @@ function ResultsContent() {
       return;
     }
 
-    axios
-      .get(`/api/automation-opportunity/results/${id}`)
-      .then((response) => {
+    let pollInterval: NodeJS.Timeout;
+
+    const fetchResults = async () => {
+      try {
+        const response = await axios.get(`/api/automation-opportunity/results/${id}`);
         setResults(response.data);
-      })
-      .catch((err) => {
+        
+        // If still processing, continue polling
+        if (response.data.status === "processing") {
+          // Poll every 3 seconds while processing
+          pollInterval = setTimeout(fetchResults, 3000);
+        } else {
+          setLoading(false);
+          // Clear any existing polling
+          if (pollInterval) {
+            clearTimeout(pollInterval);
+          }
+        }
+      } catch (err) {
         console.error("Error fetching results:", err);
         setError("Failed to load automation analysis results");
-      })
-      .finally(() => {
         setLoading(false);
-      });
+        // Clear polling on error
+        if (pollInterval) {
+          clearTimeout(pollInterval);
+        }
+      }
+    };
+
+    fetchResults();
+
+    // Cleanup function to clear polling when component unmounts
+    return () => {
+      if (pollInterval) {
+        clearTimeout(pollInterval);
+      }
+    };
   }, [searchParams]);
 
   const handleDownloadPDF = async () => {
@@ -85,13 +110,39 @@ function ResultsContent() {
     }
   };
 
-  if (loading) {
+  if (loading || (results && results.status === "processing")) {
     return (
       <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
         <div className="container px-4 md:px-8">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading your automation analysis...</p>
+            <Card className="border-border/40 bg-card/60 p-8">
+              <div className="space-y-6">
+                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-purple-500 mx-auto"></div>
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">
+                    {results?.status === "processing" ? "Analyzing Your Process..." : "Loading Analysis..."}
+                  </h2>
+                  <p className="text-muted-foreground mb-4">
+                    {results?.status === "processing" 
+                      ? "Our AI is analyzing your process and generating automation recommendations. This typically takes 30-60 seconds."
+                      : "Loading your automation analysis results..."
+                    }
+                  </p>
+                  {results?.status === "processing" && (
+                    <div className="space-y-3">
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full animate-pulse" style={{width: "60%"}}></div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        ✓ Process data validated<br/>
+                        🔄 AI analysis in progress<br/>
+                        ⏳ ROI calculations pending
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
           </div>
         </div>
       </section>

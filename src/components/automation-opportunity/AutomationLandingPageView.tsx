@@ -14,6 +14,16 @@ export function AutomationLandingPageView() {
   return (
     <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
       <div className="container px-4 md:px-8">
+        {/* Breadcrumb */}
+        <div className="mb-8">
+          <Link 
+            href="/ai-assessments" 
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ← Back to AI Assessment Suite
+          </Link>
+        </div>
+
         {/* Hero Section */}
         <div className="text-center max-w-4xl mx-auto mb-16">
           <h1 className="text-3xl md:text-5xl font-bold mb-6">
