@@ -365,7 +365,7 @@ export async function sendSharedAutomationAnalysisEmail(
         <div style="padding: 30px;">
           ${message ? `
             <div style="background-color: #f0f9ff; border-left: 4px solid #0ea5e9; padding: 15px; margin-bottom: 25px; border-radius: 4px;">
-              <p style="color: #0c4a6e; margin: 0; font-size: 14px;"><strong>Personal Message:</strong></p>
+              <p style="color: #0c4a6e; margin: 0; font-size: 14px;"><strong>Message:</strong></p>
               <p style="color: #0c4a6e; margin: 10px 0 0; font-size: 14px;">${message}</p>
             </div>
           ` : ''}
