@@ -4,7 +4,11 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Download, Mail } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, Download, Mail, Send } from "lucide-react";
 import Link from "next/link";
 import axios from "axios";
 import { ResultsDashboard } from "@/components/automation-opportunity/ResultsDashboard";
@@ -22,6 +26,12 @@ function ResultsContent() {
   const [results, setResults] = useState<ResultsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareEmail, setShareEmail] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareSuccess, setShareSuccess] = useState(false);
+  const [shareError, setShareError] = useState("");
 
   useEffect(() => {
     const id = searchParams.get("id");
@@ -94,20 +104,40 @@ function ResultsContent() {
   };
 
   const handleEmailShare = async () => {
-    if (!results) return;
+    if (!results || !shareEmail.trim()) return;
     
-    const email = prompt("Enter email address to share results:");
-    if (!email) return;
+    setShareLoading(true);
+    setShareError("");
     
     try {
       await axios.post(`/api/automation-opportunity/results/${results.id}/share`, {
-        email: email
+        email: shareEmail.trim(),
+        message: shareMessage.trim() || undefined
       });
-      alert("Results shared successfully!");
+      
+      // Reset form and show success
+      setShareEmail("");
+      setShareMessage("");
+      setShareSuccess(true);
+      
+      // Close modal after showing success
+      setTimeout(() => {
+        setShareModalOpen(false);
+        setShareSuccess(false);
+      }, 2000);
+      
     } catch (error) {
       console.error('Error sharing results:', error);
-      alert('Failed to share results. Please try again.');
+      setShareError('Failed to share results. Please check the email address and try again.');
+    } finally {
+      setShareLoading(false);
     }
+  };
+
+  const openShareModal = () => {
+    setShareModalOpen(true);
+    setShareError("");
+    setShareSuccess(false);
   };
 
   if (loading || (results && results.status === "processing")) {
@@ -240,7 +270,7 @@ function ResultsContent() {
           <ResultsDashboard
             analysis={results.analysis}
             onDownloadPDF={handleDownloadPDF}
-            onEmailShare={handleEmailShare}
+            onEmailShare={openShareModal}
           />
 
           {/* Share Results */}
@@ -252,14 +282,100 @@ function ResultsContent() {
                   Want to share these automation opportunities with your team?
                 </p>
                 <div className="flex gap-2 justify-center">
-                  <Button onClick={handleEmailShare} variant="outline" size="sm">
-                    <Mail className="w-4 h-4 mr-2" />
-                    Email Results
-                  </Button>
+                  <Dialog open={shareModalOpen} onOpenChange={setShareModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <Mail className="w-4 h-4 mr-2" />
+                        Email Results
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Share Analysis Results</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        {shareSuccess && (
+                          <div className="bg-green-50 border border-green-200 rounded-md p-3">
+                            <p className="text-green-800 text-sm font-medium">
+                              ✅ Results shared successfully! The email has been sent.
+                            </p>
+                          </div>
+                        )}
+                        
+                        {shareError && (
+                          <div className="bg-red-50 border border-red-200 rounded-md p-3">
+                            <p className="text-red-800 text-sm font-medium">
+                              ❌ {shareError}
+                            </p>
+                          </div>
+                        )}
+                        
+                        <div>
+                          <Label htmlFor="email">Email Address</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            placeholder="Enter email address"
+                            value={shareEmail}
+                            onChange={(e) => setShareEmail(e.target.value)}
+                            className="mt-1"
+                            disabled={shareLoading || shareSuccess}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="message">Personal Message (Optional)</Label>
+                          <Textarea
+                            id="message"
+                            placeholder="Add a personal message..."
+                            value={shareMessage}
+                            onChange={(e) => setShareMessage(e.target.value)}
+                            className="mt-1"
+                            rows={3}
+                            disabled={shareLoading || shareSuccess}
+                          />
+                        </div>
+                        <div className="flex gap-2 justify-end">
+                          <Button
+                            variant="outline"
+                            onClick={() => setShareModalOpen(false)}
+                            disabled={shareLoading}
+                          >
+                            {shareSuccess ? 'Close' : 'Cancel'}
+                          </Button>
+                          {!shareSuccess && (
+                            <Button
+                              onClick={handleEmailShare}
+                              disabled={!shareEmail.trim() || shareLoading}
+                            >
+                              {shareLoading ? (
+                                <>
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                  Sending...
+                                </>
+                              ) : (
+                                <>
+                                  <Send className="w-4 h-4 mr-2" />
+                                  Send Email
+                                </>
+                              )}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                   <Button
                     onClick={() => {
                       navigator.clipboard.writeText(window.location.href);
-                      alert("Results link copied to clipboard!");
+                      // Use a temporary state to show success message instead of alert
+                      const button = document.activeElement as HTMLButtonElement;
+                      const originalText = button.textContent;
+                      button.textContent = "Copied!";
+                      button.disabled = true;
+                      setTimeout(() => {
+                        button.textContent = originalText;
+                        button.disabled = false;
+                      }, 2000);
                     }}
                     variant="outline"
                     size="sm"
