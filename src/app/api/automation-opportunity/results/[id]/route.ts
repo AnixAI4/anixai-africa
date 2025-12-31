@@ -111,6 +111,7 @@ export async function GET(
         const optimizedResults = optimizeAnalysisResults(analysisResults);
         
         const completedResponse = {
+          id: submission.id,
           analysis: optimizedResults,
           generatedAt: submission.processingCompletedAt?.toISOString() || submission.updatedAt.toISOString(),
           status: "completed" as const,

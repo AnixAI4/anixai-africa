@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import axios from "axios";
 import DatePicker from "react-datepicker";
-import { LogOut } from "lucide-react";
 import "react-datepicker/dist/react-datepicker.css";
 
 export default function AdminInternshipPage() {
@@ -39,17 +38,6 @@ export default function AdminInternshipPage() {
       router.push("/admin/login");
     }
   }, [router]);
-
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("admin_token");
-      await axios.post("/api/admin/logout");
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = "/admin/login";
-    }
-  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -151,29 +139,6 @@ export default function AdminInternshipPage() {
         <p className="text-muted-foreground text-lg text-center mb-8">
           Generate and send offer letters or completion certificates.
         </p>
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-          <div></div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              onClick={() => router.push("/admin/assessments")}
-              variant="outline"
-              size="sm"
-            >
-              Assessments
-            </Button>
-            <Button
-              onClick={() => router.push("/admin/contacts")}
-              variant="outline"
-              size="sm"
-            >
-              Contacts
-            </Button>
-            <Button onClick={handleLogout} variant="destructive" size="sm">
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
-          </div>
-        </div>
 
         <div className="max-w-2xl mx-auto">
           {/* Tabs */}

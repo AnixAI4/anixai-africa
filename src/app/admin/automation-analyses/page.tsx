@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import axios from "axios";
-import { Search, Download, Filter, Eye, X, LogOut, BarChart3, TrendingUp, Clock } from "lucide-react";
+import { Search, Download, Filter, Eye, X } from "lucide-react";
 
 interface AutomationAnalysis {
   id: string;
@@ -31,20 +31,6 @@ interface AutomationAnalysis {
   painPointsCount: number;
 }
 
-interface AnalysisSummary {
-  totalAnalyses: number;
-  statusBreakdown: Record<string, number>;
-  industryBreakdown: Array<{ industry: string; count: number }>;
-  recentActivity: Array<{
-    id: string;
-    name: string;
-    company: string;
-    processName: string;
-    status: string;
-    createdAt: string;
-  }>;
-}
-
 export default function AdminAutomationAnalysesPage() {
   const router = useRouter();
   const [analyses, setAnalyses] = useState<AutomationAnalysis[]>([]);
@@ -52,7 +38,6 @@ export default function AdminAutomationAnalysesPage() {
   const [selectedAnalyses, setSelectedAnalyses] = useState<string[]>([]);
   const [bulkOperationLoading, setBulkOperationLoading] = useState(false);
   const [selectedAnalysis, setSelectedAnalysis] = useState<AutomationAnalysis | null>(null);
-  const [summary, setSummary] = useState<AnalysisSummary | null>(null);
   const [filters, setFilters] = useState({
     status: "",
     industry: "",
@@ -102,7 +87,6 @@ export default function AdminAutomationAnalysesPage() {
       
       setAnalyses(response.data.analyses);
       setPagination(response.data.pagination);
-      setSummary(response.data.summary);
     } catch (error: any) {
       if (error.response?.status === 401) {
         localStorage.removeItem("admin_token");
@@ -142,17 +126,6 @@ export default function AdminAutomationAnalysesPage() {
       link.remove();
     } catch (error) {
       console.error("Error exporting:", error);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("admin_token");
-      await axios.post("/api/admin/logout");
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = "/admin/login";
     }
   };
 
@@ -253,27 +226,6 @@ export default function AdminAutomationAnalysesPage() {
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
           <h1 className="text-2xl sm:text-3xl font-bold">Automation Analyses</h1>
           <div className="flex flex-wrap gap-2">
-            <Button
-              onClick={() => router.push("/admin/assessments")}
-              variant="outline"
-              size="sm"
-            >
-              Assessments
-            </Button>
-            <Button
-              onClick={() => router.push("/admin/contacts")}
-              variant="outline"
-              size="sm"
-            >
-              Contacts
-            </Button>
-            <Button
-              onClick={() => router.push("/admin/internship")}
-              variant="outline"
-              size="sm"
-            >
-              Internship
-            </Button>
             <Button onClick={() => handleExport("csv")} variant="outline" size="sm">
               <Download className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Export CSV</span>
@@ -282,115 +234,9 @@ export default function AdminAutomationAnalysesPage() {
               <Download className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Export JSON</span>
             </Button>
-            <Button onClick={handleLogout} variant="destructive" size="sm">
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
           </div>
         </div>
 
-        {/* Analytics Dashboard */}
-        {summary && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Analyses</p>
-                    <p className="text-2xl font-bold">{summary.totalAnalyses}</p>
-                  </div>
-                  <BarChart3 className="w-8 h-8 text-blue-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Completed</p>
-                    <p className="text-2xl font-bold text-green-500">
-                      {summary.statusBreakdown.completed || 0}
-                    </p>
-                  </div>
-                  <TrendingUp className="w-8 h-8 text-green-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Processing</p>
-                    <p className="text-2xl font-bold text-blue-500">
-                      {summary.statusBreakdown.processing || 0}
-                    </p>
-                  </div>
-                  <Clock className="w-8 h-8 text-blue-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Failed</p>
-                    <p className="text-2xl font-bold text-red-500">
-                      {summary.statusBreakdown.failed || 0}
-                    </p>
-                  </div>
-                  <X className="w-8 h-8 text-red-500" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Industry Breakdown and Recent Activity */}
-        {summary && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Top Industries</h3>
-                <div className="space-y-2">
-                  {summary.industryBreakdown.slice(0, 5).map((item, index) => (
-                    <div key={index} className="flex justify-between items-center">
-                      <span className="text-sm">{item.industry.replace(/_/g, " ")}</span>
-                      <span className="text-sm font-medium">{item.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/40 bg-card/60">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
-                <div className="space-y-3">
-                  {summary.recentActivity.map((activity) => (
-                    <div key={activity.id} className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{activity.name}</p>
-                        <p className="text-xs text-muted-foreground">{activity.company}</p>
-                        <p className="text-xs text-muted-foreground">{activity.processName}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
-                          {activity.status}
-                        </span>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {new Date(activity.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
         {/* Filters */}
         <Card className="border-border/40 bg-card/60 mb-6">
           <CardContent className="p-6">

@@ -1,23 +1,15 @@
 import { jsPDF } from "jspdf";
-import type { 
-  AutomationAnalysisResult, 
-  AutomationOpportunity, 
-  ROIScenario,
-  RoadmapPhase,
-  AutomationScore,
-  RiskLevel
-} from "@/types/automation-opportunity";
+import type { AutomationAnalysisResult, AutomationOpportunity, RoadmapPhase } from "@/types/automation-opportunity";
 
-interface AutomationPDFData {
+interface PDFData {
   firstName: string;
   lastName: string;
   company: string;
-  email: string;
   analysis: AutomationAnalysisResult;
-  createdAt: string;
+  generatedAt: string;
 }
 
-export function generateAutomationOpportunityPDF(data: AutomationPDFData): void {
+export function generateAutomationOpportunityPDF(data: PDFData): Buffer {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -47,14 +39,6 @@ export function generateAutomationOpportunityPDF(data: AutomationPDFData): void 
     yPosition += space;
   };
 
-  // Helper function to check for new page
-  const checkNewPage = (requiredSpace: number = 50) => {
-    if (yPosition + requiredSpace > pageHeight - margin) {
-      doc.addPage();
-      yPosition = margin;
-    }
-  };
-
   // Helper function to format currency
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -72,38 +56,36 @@ export function generateAutomationOpportunityPDF(data: AutomationPDFData): void 
 
   // Header with branding
   doc.setFillColor(139, 92, 246); // Purple gradient color
-  doc.rect(0, 0, pageWidth, 35, "F");
+  doc.rect(0, 0, pageWidth, 30, "F");
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(22);
+  doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
-  doc.text("Anix AI", margin, 22);
+  doc.text("Anix AI", margin, 20);
   doc.setFontSize(12);
   doc.setFont("helvetica", "normal");
-  doc.text("AI Automation Opportunity Analysis Report", pageWidth - margin, 22, { align: "right" });
+  doc.text("AI Automation Opportunity Analysis Report", pageWidth - margin, 20, { align: "right" });
 
-  yPosition = 50;
+  yPosition = 45;
 
   // Title
-  addText("AI Automation Opportunity Analysis", 20, true);
+  addText("AI Automation Opportunity Analysis", 18, true);
   addSpacing(5);
 
   // Participant Information
   addText(`Participant: ${data.firstName} ${data.lastName}`, 12, false);
   addText(`Company: ${data.company}`, 12, false);
-  addText(`Email: ${data.email}`, 12, false);
-  addText(`Analysis Date: ${new Date(data.createdAt).toLocaleDateString()}`, 12, false);
-  addSpacing(15);
+  addText(`Analysis Date: ${new Date(data.generatedAt).toLocaleDateString()}`, 12, false);
+  addSpacing(10);
 
   // Executive Summary Section
-  checkNewPage(80);
   doc.setDrawColor(200, 200, 200);
-  doc.rect(margin, yPosition, contentWidth, 60, "S");
+  // doc.rect(margin, yPosition, contentWidth, 60, "S");
   yPosition += 10;
 
-  addText("Executive Summary", 16, true, [139, 92, 246]);
+  addText("Executive Summary", 16, true);
   addSpacing(5);
 
-  addText(`Total Opportunities Identified: ${data.analysis.executiveSummary.totalOpportunities}`, 12, false);
+  addText(`Total Opportunities: ${data.analysis.executiveSummary.totalOpportunities}`, 12, false);
   addText(`High Priority Opportunities: ${data.analysis.executiveSummary.highPriorityCount}`, 12, false);
   addText(`Estimated Annual Savings: ${formatCurrency(data.analysis.executiveSummary.estimatedAnnualSavings)}`, 12, false);
   addText(`Total ROI Projection: ${formatPercentage(data.analysis.roiAnalysis.totalROIProjection)}`, 12, false);
@@ -117,163 +99,99 @@ export function generateAutomationOpportunityPDF(data: AutomationPDFData): void 
 
   // Key Recommendations
   addText("Key Recommendations", 14, true);
+  addSpacing(5);
+
   data.analysis.executiveSummary.keyRecommendations.forEach((recommendation, index) => {
-    addText(`${index + 1}. ${recommendation}`, 11, false);
+    const bulletText = `• ${recommendation}`;
+    addText(bulletText, 11, false);
+    addSpacing(3);
   });
+
   addSpacing(15);
 
-  // Automation Opportunities Section
-  checkNewPage();
-  addText("Automation Opportunities Analysis", 16, true, [139, 92, 246]);
-  addSpacing(10);
+  // Top Automation Opportunities
+  addText("Top Automation Opportunities", 16, true);
+  addSpacing(5);
 
-  // Sort opportunities by priority
-  const sortedOpportunities = [...data.analysis.automationOpportunities].sort((a, b) => b.priority - a.priority);
+  const topOpportunities = data.analysis.automationOpportunities
+    .sort((a, b) => b.priority - a.priority)
+    .slice(0, 5);
 
-  sortedOpportunities.forEach((opportunity, index) => {
-    checkNewPage(60);
+  topOpportunities.forEach((opportunity, index) => {
+    addText(`${index + 1}. ${opportunity.processName}`, 12, true);
+    addText(`   Priority: #${opportunity.priority} | Score: ${opportunity.automationScore}`, 10, false);
+    addText(`   Impact: ${opportunity.potentialImpact}`, 10, false);
+    addText(`   Effort: ${opportunity.estimatedEffort}`, 10, false);
     
-    // Opportunity header
-    addText(`${index + 1}. ${opportunity.processName}`, 14, true);
-    addText(`Automation Score: ${opportunity.automationScore} | Priority: #${opportunity.priority}`, 11, false, [100, 100, 100]);
-    addSpacing(3);
-    
-    // Potential Impact
-    addText(`Impact: ${opportunity.potentialImpact}`, 11, false);
-    addText(`Estimated Effort: ${opportunity.estimatedEffort}`, 11, false);
-    addSpacing(5);
-    
-    // Scoring Factors
-    addText("Scoring Factors (out of 10):", 12, true);
-    addText(`• Repetitiveness: ${opportunity.scoringFactors.repetitiveness}`, 10, false);
-    addText(`• Rule-based Decisions: ${opportunity.scoringFactors.ruleBasedDecisions}`, 10, false);
-    addText(`• Data Availability: ${opportunity.scoringFactors.dataAvailability}`, 10, false);
-    addText(`• Technical Feasibility: ${opportunity.scoringFactors.technicalFeasibility}`, 10, false);
-    addText(`• Business Impact: ${opportunity.scoringFactors.businessImpact}`, 10, false);
-    addSpacing(5);
-    
-    // Recommended Technologies
     if (opportunity.recommendedTechnologies.length > 0) {
-      addText("Recommended Technologies:", 12, true);
-      opportunity.recommendedTechnologies.slice(0, 3).forEach((tech) => {
-        addText(`• ${tech.technology}: ${tech.description}`, 10, false);
-      });
-      if (opportunity.recommendedTechnologies.length > 3) {
-        addText(`... and ${opportunity.recommendedTechnologies.length - 3} more technologies`, 10, false, [100, 100, 100]);
-      }
+      const technologies = opportunity.recommendedTechnologies.slice(0, 3).map(t => t.technology).join(", ");
+      addText(`   Technologies: ${technologies}`, 10, false);
     }
     
-    addSpacing(10);
+    addSpacing(8);
   });
 
-  // ROI Analysis Section
-  checkNewPage();
-  addText("ROI Analysis", 16, true, [139, 92, 246]);
-  addSpacing(10);
-
-  // Expected Scenario (most relevant)
-  const expectedScenario = data.analysis.roiAnalysis.scenarios.expected;
-  
-  addText("Expected Scenario Analysis", 14, true);
+  // ROI Analysis
+  addText("ROI Analysis - Expected Scenario", 16, true);
   addSpacing(5);
+
+  const expectedScenario = data.analysis.roiAnalysis.scenarios.expected;
   
   addText(`Implementation Cost: ${formatCurrency(expectedScenario.implementationCost)}`, 12, false);
   addText(`Payback Period: ${expectedScenario.paybackPeriod} months`, 12, false);
   addText(`Net ROI: ${formatPercentage(expectedScenario.netROI)}`, 12, false);
-  addText(`Annual Cost Reduction: ${formatCurrency(expectedScenario.costReduction)}`, 12, false);
-  addSpacing(10);
+  addSpacing(5);
 
-  // Time Savings
-  addText("Time Savings Projection", 14, true);
-  addText(`• Weekly: ${expectedScenario.timeSavings.hoursPerWeek} hours`, 11, false);
-  addText(`• Monthly: ${expectedScenario.timeSavings.hoursPerMonth} hours`, 11, false);
-  addText(`• Annual Cost Savings: ${formatCurrency(expectedScenario.timeSavings.costSavingsPerYear)}`, 11, false);
-  addSpacing(10);
+  addText("Time Savings:", 12, true);
+  addText(`• ${expectedScenario.timeSavings.hoursPerWeek} hours per week`, 11, false);
+  addText(`• ${expectedScenario.timeSavings.hoursPerMonth} hours per month`, 11, false);
+  addText(`• ${formatCurrency(expectedScenario.timeSavings.costSavingsPerYear)} annual savings`, 11, false);
+  addSpacing(5);
 
-  // Quality Improvements
-  addText("Quality Improvements", 14, true);
+  addText("Quality Improvements:", 12, true);
   addText(`• Error Reduction: ${formatPercentage(expectedScenario.qualityImprovement.errorReductionPercentage)}`, 11, false);
-  addText(`• Quality Score Improvement: ${expectedScenario.qualityImprovement.qualityImprovementScore}/10`, 11, false);
-  addText(`• Customer Satisfaction: ${expectedScenario.qualityImprovement.customerSatisfactionImpact}`, 11, false);
-  addText(`• Employee Satisfaction: ${expectedScenario.qualityImprovement.employeeSatisfactionImpact}`, 11, false);
+  addText(`• Quality Score: ${expectedScenario.qualityImprovement.qualityImprovementScore}/10`, 11, false);
   addSpacing(15);
 
-  // Implementation Roadmap Section
-  checkNewPage();
-  addText("Implementation Roadmap", 16, true, [139, 92, 246]);
-  addSpacing(10);
+  // Implementation Roadmap
+  addText("Implementation Roadmap", 16, true);
+  addSpacing(5);
 
   data.analysis.implementationRoadmap.phases.forEach((phase, index) => {
-    checkNewPage(40);
-    
     const phaseTitle = getPhaseTitle(phase.phase);
-    addText(`Phase ${index + 1}: ${phaseTitle}`, 14, true);
-    addText(`Timeframe: ${phase.timeframe}`, 11, false, [100, 100, 100]);
-    addSpacing(5);
+    addText(phaseTitle, 12, true);
+    addText(`Timeframe: ${phase.timeframe}`, 11, false);
+    addText(`Opportunities: ${phase.opportunities.length}`, 11, false);
     
     if (phase.opportunities.length > 0) {
-      addText("Key Opportunities:", 12, true);
-      phase.opportunities.forEach((opp) => {
-        addText(`• ${opp.processName}`, 10, false);
+      const topPhaseOpportunities = phase.opportunities.slice(0, 3);
+      topPhaseOpportunities.forEach(opp => {
+        addText(`  • ${opp.processName}`, 10, false);
       });
-      addSpacing(5);
+      if (phase.opportunities.length > 3) {
+        addText(`  • +${phase.opportunities.length - 3} more opportunities`, 10, false);
+      }
     }
     
-    if (phase.dependencies.length > 0) {
-      addText("Dependencies:", 12, true);
-      phase.dependencies.forEach((dep) => {
-        addText(`• ${dep}`, 10, false);
-      });
-      addSpacing(5);
-    }
-    
-    if (phase.milestones.length > 0) {
-      addText("Key Milestones:", 12, true);
-      phase.milestones.forEach((milestone) => {
-        addText(`• ${milestone}`, 10, false);
-      });
-    }
-    
-    addSpacing(10);
+    addSpacing(8);
   });
 
-  // Risk Assessment Section
-  checkNewPage();
-  addText("Risk Assessment & Mitigation", 16, true, [139, 92, 246]);
-  addSpacing(10);
+  // Risk Assessment
+  addText("Risk Assessment", 16, true);
+  addSpacing(5);
 
   const riskAssessment = data.analysis.implementationRoadmap.riskAssessment;
-  
-  addText("Risk Levels", 14, true);
-  addText(`• Technical Risk: ${riskAssessment.technicalRisk}`, 11, false);
-  addText(`• Operational Risk: ${riskAssessment.operationalRisk}`, 11, false);
-  addText(`• Change Management Risk: ${riskAssessment.changeManagementRisk}`, 11, false);
-  addText(`• Overall Risk: ${riskAssessment.overallRisk}`, 11, false);
+  addText(`Technical Risk: ${riskAssessment.technicalRisk}`, 12, false);
+  addText(`Operational Risk: ${riskAssessment.operationalRisk}`, 12, false);
+  addText(`Change Management Risk: ${riskAssessment.changeManagementRisk}`, 12, false);
+  addText(`Overall Risk: ${riskAssessment.overallRisk}`, 12, true);
   addSpacing(10);
 
-  addText("Mitigation Strategies", 14, true);
-  riskAssessment.mitigationStrategies.forEach((strategy, index) => {
-    addText(`${index + 1}. ${strategy}`, 11, false);
+  addText("Key Mitigation Strategies:", 12, true);
+  riskAssessment.mitigationStrategies.slice(0, 5).forEach(strategy => {
+    addText(`• ${strategy}`, 11, false);
   });
-  addSpacing(15);
 
-  // Change Management Recommendations
-  checkNewPage(60);
-  addText("Change Management Recommendations", 14, true);
-  addSpacing(5);
-
-  const changeManagement = data.analysis.implementationRoadmap.changeManagement;
-  
-  addText("Training Requirements:", 12, true);
-  changeManagement.trainingRequirements.forEach((req) => {
-    addText(`• ${req}`, 10, false);
-  });
-  addSpacing(5);
-
-  addText("Success Factors:", 12, true);
-  changeManagement.successFactors.forEach((factor) => {
-    addText(`• ${factor}`, 10, false);
-  });
   addSpacing(15);
 
   // Success Metrics
@@ -281,72 +199,46 @@ export function generateAutomationOpportunityPDF(data: AutomationPDFData): void 
   addSpacing(5);
 
   const successMetrics = data.analysis.implementationRoadmap.successMetrics;
-  
   addText("Key Performance Indicators:", 12, true);
-  successMetrics.kpis.forEach((kpi) => {
-    addText(`• ${kpi}`, 10, false);
+  successMetrics.kpis.slice(0, 5).forEach(kpi => {
+    addText(`• ${kpi}`, 11, false);
   });
-  addSpacing(5);
+
+  addSpacing(10);
 
   addText("Measurement Methods:", 12, true);
-  successMetrics.measurementMethods.forEach((method) => {
-    addText(`• ${method}`, 10, false);
+  successMetrics.measurementMethods.slice(0, 5).forEach(method => {
+    addText(`• ${method}`, 11, false);
   });
-  addSpacing(15);
 
-  // Next Steps
-  checkNewPage(40);
-  addText("Next Steps", 16, true, [139, 92, 246]);
-  addSpacing(5);
-
-  data.analysis.executiveSummary.nextSteps.forEach((step, index) => {
-    addText(`${index + 1}. ${step}`, 11, false);
-  });
   addSpacing(15);
 
   // Footer
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
   doc.text(
-    "This report is generated by Anix AI's Automation Opportunity Finder.",
-    pageWidth / 2,
-    pageHeight - 25,
-    { align: "center" }
-  );
-  doc.text(
-    "For more information, visit www.anixai.com or contact us at info@anixai.io",
+    "This report is generated by Anix AI's AI Automation Opportunity Finder.",
     pageWidth / 2,
     pageHeight - 20,
     { align: "center" }
   );
   doc.text(
-    `Generated on ${new Date().toLocaleDateString()} | © 2025 Anix AI. All rights reserved.`,
+    "For more information, visit www.anixai.com or contact us at +91 932 474 4953",
     pageWidth / 2,
     pageHeight - 15,
     { align: "center" }
   );
 
-  // Save the PDF
-  const fileName = `Automation-Opportunity-Analysis-${data.company.replace(/\s+/g, "-")}-${new Date().toISOString().split("T")[0]}.pdf`;
-  doc.save(fileName);
+  // Convert to buffer for server-side usage
+  const pdfOutput = doc.output('arraybuffer');
+  return Buffer.from(pdfOutput);
 }
 
-// Helper function to get phase title
-function getPhaseTitle(phase: string): string {
-  switch (phase) {
+function getPhaseTitle(phaseType: string): string {
+  switch (phaseType) {
     case 'quick-wins': return 'Quick Wins (0-3 months)';
-    case 'medium-term': return 'Medium-term Projects (3-6 months)';
-    case 'long-term': return 'Long-term Transformations (6-12 months)';
-    default: return phase;
+    case 'medium-term': return 'Medium-term (3-6 months)';
+    case 'long-term': return 'Long-term (6-12 months)';
+    default: return phaseType;
   }
-}
-
-// Export function for use in API routes
-export async function generateAutomationPDFBuffer(data: AutomationPDFData): Promise<Buffer> {
-  const doc = new jsPDF();
-  // ... (same PDF generation logic as above, but return buffer instead of saving)
-  
-  // For now, we'll use the same logic and return the PDF as buffer
-  // This would be used for email attachments or server-side generation
-  return Buffer.from(doc.output('arraybuffer'));
 }

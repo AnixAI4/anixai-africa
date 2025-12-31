@@ -35,7 +35,7 @@ export function AutomationOpportunityForm() {
       steps: [""],
       painPoints: [""],
       systemsUsed: [""],
-      constraints: [],
+      constraints: [""],
       budgetRange: {
         min: 0,
         max: 0,
@@ -598,7 +598,7 @@ export function AutomationOpportunityForm() {
                     {painPointFields.length > 1 && (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => removePainPoint(index)}
                         className="mt-1"
@@ -649,7 +649,7 @@ export function AutomationOpportunityForm() {
                     {systemFields.length > 1 && (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => removeSystem(index)}
                         className="mt-1"
@@ -710,19 +710,21 @@ export function AutomationOpportunityForm() {
                     <div className="flex-1">
                       <Textarea
                         {...register(`constraints.${index}` as const)}
-                        placeholder={`Constraint ${index + 1}: e.g., Regulatory requirements, legacy system limitations`}
+                        placeholder={index === 0 ? "e.g., Regulatory compliance requirements, legacy system limitations, budget constraints, security policies" : `Constraint ${index + 1}: e.g., Data privacy regulations, integration limitations`}
                         className="mt-1 min-h-[60px]"
                       />
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => removeConstraint(index)}
-                      className="mt-1"
-                    >
-                      Remove
-                    </Button>
+                    {constraintFields.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => removeConstraint(index)}
+                        className="mt-1"
+                      >
+                        Remove
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>

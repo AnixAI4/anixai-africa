@@ -6,15 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import axios from "axios";
-import {
-  Search,
-  Download,
-  Filter,
-  Eye,
-  X,
-  LogOut,
-  CheckCircle,
-} from "lucide-react";
+import { Search, Download, Filter, Eye, X, CheckCircle } from "lucide-react";
 
 interface Contact {
   id: string;
@@ -120,17 +112,6 @@ export default function AdminContactsPage() {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("admin_token");
-      await axios.post("/api/admin/logout");
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = "/admin/login";
-    }
-  };
-
   const handleMarkAsReplied = async (contactId: string, replied: boolean) => {
     try {
       await axios.patch(
@@ -161,27 +142,9 @@ export default function AdminContactsPage() {
             Contact Submissions
           </h1>
           <div className="flex flex-wrap gap-2">
-            <Button
-              onClick={() => router.push("/admin/assessments")}
-              variant="outline"
-              size="sm"
-            >
-              Assessments
-            </Button>
-            <Button
-              onClick={() => router.push("/admin/internship")}
-              variant="outline"
-              size="sm"
-            >
-              Internship
-            </Button>
             <Button onClick={handleExport} variant="outline" size="sm">
               <Download className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Export</span>
-            </Button>
-            <Button onClick={handleLogout} variant="destructive" size="sm">
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>

@@ -8,21 +8,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Download, 
   Mail, 
-  TrendingUp, 
-  Clock, 
   DollarSign, 
   Target,
   AlertTriangle,
   CheckCircle2,
   ArrowRight,
   BarChart3,
-  PieChart,
   Calendar
 } from "lucide-react";
 import type { 
   AutomationAnalysisResult, 
   AutomationOpportunity, 
-  ROIScenario,
   RoadmapPhase,
   AutomationScore,
   RiskLevel
@@ -40,14 +36,6 @@ export function ResultsDashboard({
   onEmailShare 
 }: ResultsDashboardProps) {
   const [selectedScenario, setSelectedScenario] = useState<'conservative' | 'expected' | 'aggressive'>('expected');
-
-  const getScoreColor = (score: AutomationScore) => {
-    switch (score) {
-      case 'High': return 'bg-green-500 text-white';
-      case 'Medium': return 'bg-amber-500 text-white';
-      case 'Low': return 'bg-red-500 text-white';
-    }
-  };
 
   const getRiskColor = (risk: RiskLevel) => {
     switch (risk) {
@@ -157,7 +145,7 @@ export function ResultsDashboard({
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="opportunities" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4 bg-gray-800 text-gray-100">
           <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
           <TabsTrigger value="roi">ROI Analysis</TabsTrigger>
           <TabsTrigger value="roadmap">Roadmap</TabsTrigger>
@@ -203,7 +191,11 @@ export function ResultsDashboard({
                     variant={selectedScenario === scenario ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedScenario(scenario)}
-                    className="capitalize"
+                    className={`capitalize border-white/30 hover:border-white/50 ${
+                      selectedScenario === scenario 
+                        ? 'bg-gradient border-white/40' 
+                        : 'hover:bg-white/5'
+                    }`}
                   >
                     {scenario}
                   </Button>
@@ -419,9 +411,9 @@ export function ResultsDashboard({
 function OpportunityCard({ opportunity }: { opportunity: AutomationOpportunity }) {
   const getScoreColor = (score: AutomationScore) => {
     switch (score) {
-      case 'High': return 'bg-green-500 text-white';
-      case 'Medium': return 'bg-amber-500 text-white';
-      case 'Low': return 'bg-red-500 text-white';
+      case 'High': return 'bg-green-500 text-black';
+      case 'Medium': return 'bg-amber-500 text-black';
+      case 'Low': return 'bg-red-500 text-black';
     }
   };
 
@@ -516,7 +508,7 @@ function RoadmapPhaseCard({ phase }: { phase: RoadmapPhase }) {
     <div className={`border rounded-lg p-4 ${getPhaseColor(phase.phase)}`}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold">{getPhaseTitle(phase.phase)}</h3>
-        <Badge variant="outline" className="text-xs">
+        <Badge variant="outline" className="text-xs text-black">
           {phase.opportunities.length} opportunities
         </Badge>
       </div>

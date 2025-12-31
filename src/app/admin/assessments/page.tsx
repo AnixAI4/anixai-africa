@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import axios from "axios";
-import { Search, Download, Filter, Eye, X, LogOut } from "lucide-react";
+import { Search, Download, Filter, Eye, X } from "lucide-react";
 import Link from "next/link";
 
 interface Assessment {
@@ -200,17 +200,6 @@ export default function AdminAssessmentsPage() {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("admin_token");
-      await axios.post("/api/admin/logout");
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = "/admin/login";
-    }
-  };
-
   const getSegmentColor = (segment: string) => {
     switch (segment) {
       case "RED":
@@ -231,27 +220,9 @@ export default function AdminAssessmentsPage() {
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
           <h1 className="text-2xl sm:text-3xl font-bold">Assessment Submissions</h1>
           <div className="flex flex-wrap gap-2">
-            <Button
-              onClick={() => router.push("/admin/contacts")}
-              variant="outline"
-              size="sm"
-            >
-              Contacts
-            </Button>
-            <Button
-              onClick={() => router.push("/admin/internship")}
-              variant="outline"
-              size="sm"
-            >
-              Internship
-            </Button>
             <Button onClick={handleExport} variant="outline" size="sm">
               <Download className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Export</span>
-            </Button>
-            <Button onClick={handleLogout} variant="destructive" size="sm">
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>
