@@ -154,7 +154,7 @@ export function ProcessStepsInput({ steps, onChange, errors, globalError }: Proc
       <div className="flex justify-between items-center">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={addStep}
           disabled={isMaximumReached}
           className="flex items-center gap-2"

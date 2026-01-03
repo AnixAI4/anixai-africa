@@ -31,41 +31,22 @@ export class AIAnalysisService {
   async analyzeAutomationOpportunities(
     formData: AutomationOpportunityForm
   ): Promise<AutomationAnalysisResult> {
-    // For instant results like the chatbot, use rule-based analysis immediately
-    console.log("Using fast rule-based analysis for immediate results");
-    return this.generateFallbackAnalysis(formData);
+    console.log("Starting AI analysis with improved prompt for 5 opportunities");
     
-    /* 
-    // Original AI analysis (commented out for speed - can be re-enabled later)
-    let lastError: Error | null = null;
+    try {
+      const prompt = this.constructAnalysisPrompt(formData);
+      const result = await this.model.generateContent(prompt);
+      const response = result.response.text();
 
-    for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
-      try {
-        const prompt = this.constructAnalysisPrompt(formData);
-        const result = await this.callGeminiWithTimeout(prompt, 30000);
-        const response = result.response.text();
+      const analysisResult = this.parseAnalysisResponse(response, formData);
+      const validatedResult = AutomationAnalysisResultSchema.parse(analysisResult);
 
-        const analysisResult = this.parseAnalysisResponse(response, formData);
-        const validatedResult = AutomationAnalysisResultSchema.parse(analysisResult);
-
-        return validatedResult;
-      } catch (error) {
-        lastError = error instanceof Error ? error : new Error("Unknown error");
-        console.warn(`AI analysis attempt ${attempt} failed:`, lastError.message);
-
-        if (!this.isRetryableError(lastError) || attempt === this.maxRetries) {
-          break;
-        }
-
-        const delay = this.calculateBackoffDelay(attempt);
-        console.log(`Retrying in ${delay}ms...`);
-        await this.sleep(delay);
-      }
+      console.log("AI analysis completed successfully");
+      return validatedResult;
+    } catch (error) {
+      console.warn("AI analysis failed, using enhanced fallback analysis:", error);
+      return this.generateFallbackAnalysis(formData);
     }
-
-    console.warn("AI analysis failed after all retries, using fallback analysis");
-    return this.generateFallbackAnalysis(formData);
-    */
   }
 
   /**
@@ -211,21 +192,119 @@ Keep response under 200 words.`;
   private generateFallbackOpportunities(formData: AutomationOpportunityForm, potential: number): any[] {
     const opportunities = [];
     
-    // Primary opportunity based on the main process
+    // Opportunity 1: RPA for Document Processing (High Priority)
     opportunities.push({
       processName: formData.processName,
-      automationScore: potential >= 7 ? 'High' : potential >= 4 ? 'Medium' : 'Low',
+      automationScore: potential >= 7 ? 'High' : 'Medium',
       scoringFactors: {
         repetitiveness: Math.min(formData.steps.length, 10),
-        ruleBasedDecisions: potential >= 6 ? 8 : 6,
+        ruleBasedDecisions: 8,
         dataAvailability: formData.systemsUsed.length > 2 ? 8 : 6,
-        technicalFeasibility: 7,
+        technicalFeasibility: 8,
         businessImpact: potential
       },
-      recommendedTechnologies: this.getRecommendedTechnologies(formData),
-      estimatedEffort: this.getEstimatedEffort(potential),
-      priority: potential >= 7 ? 9 : potential >= 4 ? 6 : 3,
-      potentialImpact: this.getPotentialImpact(formData, potential)
+      recommendedTechnologies: [{
+        technology: "Robotic Process Automation (RPA)",
+        description: "Automate repetitive document processing and data entry tasks",
+        applicability: "Ideal for high-volume document verification and data entry",
+        estimatedEffort: "2-4 weeks implementation",
+        vendors: ["UiPath", "Automation Anywhere", "Blue Prism"]
+      }],
+      estimatedEffort: "Medium",
+      priority: 1,
+      potentialImpact: "Significant time savings and error reduction in document processing"
+    });
+
+    // Opportunity 2: Workflow Automation (High Priority)
+    opportunities.push({
+      processName: formData.processName,
+      automationScore: potential >= 6 ? 'High' : 'Medium',
+      scoringFactors: {
+        repetitiveness: 8,
+        ruleBasedDecisions: 9,
+        dataAvailability: 7,
+        technicalFeasibility: 8,
+        businessImpact: potential - 1
+      },
+      recommendedTechnologies: [{
+        technology: "Workflow Automation",
+        description: "Streamline process flow and reduce manual handoffs between systems",
+        applicability: "Perfect for coordinating multi-step processes and approvals",
+        estimatedEffort: "1-3 weeks setup",
+        vendors: ["Microsoft Power Automate", "Zapier", "Nintex"]
+      }],
+      estimatedEffort: "Low",
+      priority: 2,
+      potentialImpact: "Elimination of manual handoffs and improved process visibility"
+    });
+
+    // Opportunity 3: AI/ML for Decision Support (Medium Priority)
+    opportunities.push({
+      processName: formData.processName,
+      automationScore: 'Medium',
+      scoringFactors: {
+        repetitiveness: 7,
+        ruleBasedDecisions: 7,
+        dataAvailability: 6,
+        technicalFeasibility: 7,
+        businessImpact: potential - 2
+      },
+      recommendedTechnologies: [{
+        technology: "AI Decision Support",
+        description: "Intelligent decision making and pattern recognition for complex cases",
+        applicability: "Enhance decision-making processes and exception handling",
+        estimatedEffort: "4-8 weeks development",
+        vendors: ["Microsoft Cognitive Services", "AWS AI Services", "Google AI Platform"]
+      }],
+      estimatedEffort: "High",
+      priority: 3,
+      potentialImpact: "Improved decision accuracy and reduced escalation rates"
+    });
+
+    // Opportunity 4: Integration Platform (Medium Priority)
+    opportunities.push({
+      processName: formData.processName,
+      automationScore: 'Medium',
+      scoringFactors: {
+        repetitiveness: 6,
+        ruleBasedDecisions: 8,
+        dataAvailability: 8,
+        technicalFeasibility: 7,
+        businessImpact: potential - 1
+      },
+      recommendedTechnologies: [{
+        technology: "Integration Platform",
+        description: "API integration between ERP, customs, and carrier systems",
+        applicability: "High for real-time data synchronization across multiple systems",
+        estimatedEffort: "3-5 months implementation",
+        vendors: ["MuleSoft", "Dell Boomi", "Workato"]
+      }],
+      estimatedEffort: "Medium",
+      priority: 4,
+      potentialImpact: "Real-time data synchronization and elimination of duplicate data entry"
+    });
+
+    // Opportunity 5: Analytics Dashboard (Low Priority)
+    opportunities.push({
+      processName: formData.processName,
+      automationScore: 'Low',
+      scoringFactors: {
+        repetitiveness: 5,
+        ruleBasedDecisions: 6,
+        dataAvailability: 7,
+        technicalFeasibility: 8,
+        businessImpact: potential - 2
+      },
+      recommendedTechnologies: [{
+        technology: "Analytics Dashboard",
+        description: "Real-time tracking and analytics for process visibility",
+        applicability: "Medium for customer experience improvement and proactive monitoring",
+        estimatedEffort: "2-3 weeks development",
+        vendors: ["Tableau", "Power BI", "Looker"]
+      }],
+      estimatedEffort: "Low",
+      priority: 5,
+      potentialImpact: "Enhanced customer satisfaction and proactive issue resolution"
     });
 
     return opportunities;
@@ -440,21 +519,23 @@ Keep response under 200 words.`;
     const dailyVolume = this.calculateDailyVolume(formData.volumes);
     
     return {
-      totalOpportunities: 1,
-      highPriorityCount: potential >= 7 ? 1 : 0,
-      estimatedAnnualSavings: potential >= 7 ? 100000 : potential >= 4 ? 60000 : 30000,
-      recommendedStartingPoint: "Begin with process standardization and quick wins",
+      totalOpportunities: 5,
+      highPriorityCount: potential >= 7 ? 2 : 1,
+      estimatedAnnualSavings: potential >= 7 ? 150000 : potential >= 4 ? 100000 : 75000,
+      recommendedStartingPoint: "Begin with RPA automation for document processing",
       keyRecommendations: [
-        "Implement workflow automation for your core process",
-        "Start with pilot program to validate approach",
-        "Focus on high-volume, repetitive tasks first",
-        "Ensure proper change management throughout"
+        "Start with RPA for high-volume repetitive document processing",
+        "Implement workflow automation to eliminate manual handoffs",
+        "Deploy AI decision support for complex case handling",
+        "Integrate systems for real-time data synchronization",
+        "Add analytics dashboard for process visibility"
       ],
       nextSteps: [
         "Schedule stakeholder alignment meeting",
         "Document current process in detail",
         "Identify pilot automation candidates",
-        "Develop implementation timeline"
+        "Develop implementation timeline",
+        "Select RPA vendor and solution"
       ]
     };
   }
@@ -658,7 +739,7 @@ ${formData.constraints
     } - ${formData.budgetRange.max}
 
 **ANALYSIS REQUIREMENTS:**
-Please provide a comprehensive analysis in the following JSON format. Ensure all fields are populated with realistic, actionable insights:
+Please provide a comprehensive analysis in the following JSON format. Ensure all fields are populated with realistic, actionable insights. **CRITICAL: Provide exactly 5 automation opportunities with varying complexity and impact levels.**
 
 {
   "processInventory": [
@@ -693,7 +774,7 @@ Please provide a comprehensive analysis in the following JSON format. Ensure all
       },
       "recommendedTechnologies": [
         {
-          "technology": "RPA|ML|NLP|Computer Vision|Workflow Automation|etc",
+          "technology": "RPA|ML|NLP|Computer Vision|Workflow Automation|Integration Platform|Analytics Dashboard",
           "description": "detailed description",
           "applicability": "how it applies to this process",
           "estimatedEffort": "effort estimate",
@@ -704,6 +785,12 @@ Please provide a comprehensive analysis in the following JSON format. Ensure all
       "priority": number (1-10),
       "potentialImpact": "detailed impact description"
     }
+    // **IMPORTANT: Provide exactly 5 opportunities total:**
+    // 1. RPA for document processing (High Priority)
+    // 2. Workflow automation (High Priority) 
+    // 3. AI/ML for decision support (Medium Priority)
+    // 4. Integration platform (Medium Priority)
+    // 5. Analytics dashboard (Low Priority)
   ],
   "roiAnalysis": {
     "scenarios": {
@@ -808,14 +895,24 @@ Please provide a comprehensive analysis in the following JSON format. Ensure all
 }
 
 **IMPORTANT GUIDELINES:**
-1. Base automation scores on repetitiveness, rule-based decisions, data availability, technical feasibility, and business impact
-2. Recommend specific technologies (RPA, ML, NLP, Computer Vision, Workflow Automation) based on process characteristics
-3. Provide realistic ROI calculations with clear assumptions
-4. Create a phased implementation approach prioritizing quick wins
-5. Include comprehensive risk assessment and mitigation strategies
-6. Suggest specific vendor tools and platforms where applicable
-7. Ensure all numeric values are realistic and based on industry standards
-8. Make recommendations actionable and specific to the provided process information
+1. **Provide exactly 5 automation opportunities** with varying complexity (High, Medium, Low priority)
+2. Base automation scores on repetitiveness, rule-based decisions, data availability, technical feasibility, and business impact
+3. Recommend specific technologies (RPA, ML, NLP, Computer Vision, Workflow Automation, Integration Platform, Analytics) based on process characteristics
+4. **Ensure opportunities are practical and validated** - consider implementation feasibility, resource requirements, and realistic ROI
+5. Provide realistic ROI calculations with clear assumptions based on the provided volume and time data
+6. Create a phased implementation approach prioritizing quick wins
+7. Include comprehensive risk assessment and mitigation strategies
+8. Suggest specific vendor tools and platforms where applicable
+9. Ensure all numeric values are realistic and based on industry standards
+10. Make recommendations actionable and specific to the provided process information
+11. **Validate each opportunity** for practicality, cost-effectiveness, and business value
+
+**OPPORTUNITY VALIDATION CRITERIA:**
+- Is this opportunity realistically implementable given the constraints?
+- Do the benefits justify the costs and effort?
+- Are the technical requirements achievable?
+- Will this provide meaningful business value?
+- Are the required resources available?
 
 Respond ONLY with the JSON object, no additional text or formatting.
 `;

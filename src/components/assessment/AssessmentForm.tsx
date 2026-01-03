@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { createContextMenuHandler } from "@/lib/context-menu";
 import type {
   AssessmentFormData,
   Role,
@@ -341,7 +342,7 @@ export function AssessmentForm() {
   };
 
   return (
-    <Card className="border-border/40 bg-card/60" onContextMenu={(e) => e.preventDefault()}>
+    <Card className="border-border/40 bg-card/60" onContextMenu={createContextMenuHandler()}>
       <CardContent className="p-6 md:p-8">
         {/* Progress Indicator */}
         <div className="mb-6">

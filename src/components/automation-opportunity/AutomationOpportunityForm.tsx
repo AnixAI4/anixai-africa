@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { AutomationOpportunityFormSchema } from "@/types/automation-opportunity";
 import type { AutomationOpportunityForm } from "@/types/automation-opportunity";
 import { ProcessStepsInput } from "./ProcessStepsInput";
+import { createContextMenuHandler } from "@/lib/context-menu";
 import axios from "axios";
 
 export function AutomationOpportunityForm() {
@@ -70,6 +71,19 @@ export function AutomationOpportunityForm() {
     control,
     name: "constraints",
   });
+
+  // Ensure there's always at least one field for each array
+  useEffect(() => {
+    if (painPointFields.length === 0) {
+      appendPainPoint("");
+    }
+    if (systemFields.length === 0) {
+      appendSystem("");
+    }
+    if (constraintFields.length === 0) {
+      appendConstraint("");
+    }
+  }, [painPointFields.length, systemFields.length, constraintFields.length, appendPainPoint, appendSystem, appendConstraint]);
 
   // Save and restore progress from localStorage
   useEffect(() => {
@@ -138,8 +152,17 @@ export function AutomationOpportunityForm() {
       // Process volumes
       fieldsToValidate = ["volumes"];
     } else if (currentStep === 6) {
-      // People involved
-      fieldsToValidate = ["peopleInvolved"];
+      // People involved - only validate required fields
+      fieldsToValidate = ["peopleInvolved.avgTimePerCase", "peopleInvolved.timeUnit"];
+      // Additional validation for required fields
+      if (!watchedValues.peopleInvolved?.avgTimePerCase || watchedValues.peopleInvolved?.avgTimePerCase < 1) {
+        alert("Please provide a valid average time per case.");
+        return;
+      }
+      if (!watchedValues.peopleInvolved?.timeUnit) {
+        alert("Please select a time unit.");
+        return;
+      }
     } else if (currentStep === 7) {
       // Pain points - validate at least one non-empty pain point
       fieldsToValidate = ["painPoints"];
@@ -235,7 +258,7 @@ export function AutomationOpportunityForm() {
   };
 
   return (
-    <Card className="border-border/40 bg-card/60" onContextMenu={(e) => e.preventDefault()}>
+    <Card className="border-border/40 bg-card/60" onContextMenu={createContextMenuHandler()}>
       <CardContent className="p-6 md:p-8">
         {/* Progress Indicator */}
         <div className="mb-6">
@@ -515,7 +538,10 @@ export function AutomationOpportunityForm() {
                     id="peopleInvolved.l1Agents"
                     type="number"
                     min="0"
-                    {...register("peopleInvolved.l1Agents", { valueAsNumber: true })}
+                    {...register("peopleInvolved.l1Agents", { 
+                      valueAsNumber: true,
+                      shouldUnregister: true
+                    })}
                     className="mt-1"
                   />
                 </div>
@@ -525,7 +551,10 @@ export function AutomationOpportunityForm() {
                     id="peopleInvolved.l2Agents"
                     type="number"
                     min="0"
-                    {...register("peopleInvolved.l2Agents", { valueAsNumber: true })}
+                    {...register("peopleInvolved.l2Agents", { 
+                      valueAsNumber: true,
+                      shouldUnregister: true
+                    })}
                     className="mt-1"
                   />
                 </div>
@@ -565,7 +594,10 @@ export function AutomationOpportunityForm() {
                   type="number"
                   min="0"
                   max="100"
-                  {...register("peopleInvolved.escalationRate", { valueAsNumber: true })}
+                  {...register("peopleInvolved.escalationRate", { 
+                    valueAsNumber: true,
+                    shouldUnregister: true
+                  })}
                   placeholder="e.g., 15"
                   className="mt-1"
                 />
@@ -611,7 +643,7 @@ export function AutomationOpportunityForm() {
               </div>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => appendPainPoint("")}
               >
                 Add Pain Point
@@ -662,7 +694,7 @@ export function AutomationOpportunityForm() {
               </div>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => appendSystem("")}
               >
                 Add System
@@ -686,7 +718,10 @@ export function AutomationOpportunityForm() {
                   type="number"
                   min="0"
                   max="100"
-                  {...register("errorReworkPercentage", { valueAsNumber: true })}
+                  {...register("errorReworkPercentage", { 
+                    valueAsNumber: true,
+                    shouldUnregister: true
+                  })}
                   placeholder="e.g., 10"
                   className="mt-1"
                 />
@@ -730,7 +765,7 @@ export function AutomationOpportunityForm() {
               </div>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => appendConstraint("")}
               >
                 Add Constraint

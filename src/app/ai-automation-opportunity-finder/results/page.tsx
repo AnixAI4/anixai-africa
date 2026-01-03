@@ -13,6 +13,7 @@ import Link from "next/link";
 import axios from "axios";
 import { ResultsDashboard } from "@/components/automation-opportunity/ResultsDashboard";
 import type { AutomationAnalysisResult } from "@/types/automation-opportunity";
+import { createContextMenuHandler } from "@/lib/context-menu";
 
 interface ResultsData {
   id: string;
@@ -32,6 +33,8 @@ function ResultsContent() {
   const [shareLoading, setShareLoading] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
   const [shareError, setShareError] = useState("");
+  const [progress, setProgress] = useState(0);
+  const [progressMessage, setProgressMessage] = useState("");
 
   useEffect(() => {
     const id = searchParams.get("id");
@@ -79,6 +82,38 @@ function ResultsContent() {
       }
     };
   }, [searchParams]);
+
+  // Progress simulation for processing state
+  useEffect(() => {
+    if (results?.status === "processing") {
+      let startTime = Date.now();
+      const duration = 120000; // 2 minutes in milliseconds
+      
+      const progressInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        let percentage = Math.min((elapsed / duration) * 100, 95); // Cap at 95%
+        
+        setProgress(percentage);
+        
+        if (elapsed < 30000) {
+          setProgressMessage("🔍 Validating process data...");
+        } else if (elapsed < 60000) {
+          setProgressMessage("🤖 AI analysis in progress...");
+        } else if (elapsed < 90000) {
+          setProgressMessage("📊 Calculating ROI and opportunities...");
+        } else if (elapsed < 120000) {
+          setProgressMessage("⚡ Finalizing recommendations...");
+        } else {
+          setProgressMessage("🔄 Almost complete... (95%)");
+        }
+      }, 1000);
+      
+      return () => clearInterval(progressInterval);
+    } else {
+      setProgress(100);
+      setProgressMessage("");
+    }
+  }, [results?.status]);
 
   const handleDownloadPDF = async () => {
     if (!results) return;
@@ -161,12 +196,13 @@ function ResultsContent() {
                   {results?.status === "processing" && (
                     <div className="space-y-3">
                       <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full animate-pulse" style={{width: "60%"}}></div>
+                        <div 
+                          className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all duration-500" 
+                          style={{width: `${progress}%`}}
+                        ></div>
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        ✓ Process data validated<br/>
-                        🔄 AI analysis in progress<br/>
-                        ⏳ ROI calculations pending
+                        {progressMessage}
                       </p>
                     </div>
                   )}
@@ -205,26 +241,7 @@ function ResultsContent() {
     );
   }
 
-  if (results.status === "processing") {
-    return (
-      <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
-        <div className="container px-4 md:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
-            <h1 className="text-2xl font-bold mb-4">Analysis in Progress</h1>
-            <p className="text-muted-foreground mb-6">
-              Our AI is analyzing your process data and generating automation opportunities. 
-              This usually takes 2-3 minutes.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              You can bookmark this page and return later, or wait for the analysis to complete.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
+  // This case is already handled above in the loading section
   if (results.status === "failed") {
     return (
       <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen">
@@ -253,7 +270,7 @@ function ResultsContent() {
   }
 
   return (
-    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen" onContextMenu={(e) => e.preventDefault()}>
+    <section className="pt-10 sm:pt-20 pb-16 bg-background min-h-screen" onContextMenu={createContextMenuHandler()}>
       <div className="container px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Navigation */}
