@@ -3,9 +3,9 @@ import "./globals.css";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
 
 export const metadata: Metadata = {
-  title: "anixai | Generative AI Company Driving Innovation and Efficiency",
+  title: "Anix AI | Generative AI Company Driving Innovation and Efficiency",
   description:
-    "anixai is a Generative AI company offering innovative solutions to enhance efficiency & productivity with cutting-edge generative AI technology.",
+    "AnixAI is a Generative AI company offering innovative solutions to enhance efficiency & productivity with cutting-edge generative AI technology.",
 };
 
 export default function RootLayout({
