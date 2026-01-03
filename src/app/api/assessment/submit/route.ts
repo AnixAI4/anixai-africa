@@ -8,33 +8,9 @@ import {
 } from "@/lib/assessment/scoring";
 import { sendAssessmentWelcomeEmail } from "@/lib/assessment/email-templates";
 
-// Rate limiting (in-memory for simplicity - use Redis in production)
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
-const RATE_LIMIT_MAX = 2; // 2 submissions per hour per IP
+// Rate limiting removed for development
 
-function getRateLimitKey(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
-  return ip;
-}
-
-function checkRateLimit(key: string): boolean {
-  const now = Date.now();
-  const limit = rateLimitMap.get(key);
-
-  if (!limit || now > limit.resetTime) {
-    rateLimitMap.set(key, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
-    return true;
-  }
-
-  if (limit.count >= RATE_LIMIT_MAX) {
-    return false;
-  }
-
-  limit.count++;
-  return true;
-}
+// Rate limiting functions removed
 
 const submissionSchema = z.object({
   firstName: z.string().min(1),
@@ -96,14 +72,7 @@ const submissionSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting
-    const rateLimitKey = getRateLimitKey(request);
-    if (!checkRateLimit(rateLimitKey)) {
-      return NextResponse.json(
-        { error: "Rate limit exceeded. Please try again later." },
-        { status: 429 }
-      );
-    }
+    // Rate limiting removed
 
     const body = await request.json();
 

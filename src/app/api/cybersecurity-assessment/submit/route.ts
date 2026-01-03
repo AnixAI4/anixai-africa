@@ -8,10 +8,7 @@ import {
 } from "@/lib/cybersecurity-assessment/scoring";
 import { sendCybersecurityWelcomeEmail } from "@/lib/cybersecurity-assessment/email-templates";
 
-// Rate limiting map (in-memory, should use Redis in production)
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
-const RATE_LIMIT_MAX = 2;
+// Rate limiting removed for development
 
 // Validation schema
 const submitSchema = z.object({
@@ -57,35 +54,12 @@ const submitSchema = z.object({
   openComments: z.string().optional(),
 });
 
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const record = rateLimitMap.get(ip);
-
-  if (!record || now > record.resetTime) {
-    rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
-    return true;
-  }
-
-  if (record.count >= RATE_LIMIT_MAX) {
-    return false;
-  }
-
-  record.count++;
-  return true;
-}
+// Rate limiting function removed
 
 export async function POST(request: NextRequest) {
   try {
-    // Get IP for rate limiting
+    // Rate limiting removed - get IP for logging only
     const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
-
-    // Check rate limit
-    if (!checkRateLimit(ip)) {
-      return NextResponse.json(
-        { error: "Too many submissions. Please try again later." },
-        { status: 429 }
-      );
-    }
 
     // Parse and validate request body
     const body = await request.json();
