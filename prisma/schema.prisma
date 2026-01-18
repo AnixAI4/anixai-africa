@@ -218,3 +218,61 @@ enum Segment {
   AMBER
   GREEN
 }
+
+model Lead {
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  firstName       String
+  lastName        String
+  email           String
+  phone           String?
+  company         String
+  jobTitle        String?
+  industry        String?
+  leadSource      LeadSource
+  leadStatus      LeadStatus   @default(NEW)
+  priority        LeadPriority @default(MEDIUM)
+  estimatedValue  Float?
+  notes           String?
+  assignedTo      String?
+  lastContactedAt DateTime?
+  nextFollowUpAt  DateTime?
+  convertedAt     DateTime?
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([leadStatus])
+  @@index([leadSource])
+  @@index([priority])
+  @@index([assignedTo])
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  SOCIAL_MEDIA
+  EMAIL_CAMPAIGN
+  COLD_OUTREACH
+  EVENT
+  PARTNER
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+  NURTURING
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}

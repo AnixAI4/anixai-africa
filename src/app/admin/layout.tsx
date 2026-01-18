@@ -11,7 +11,9 @@ import {
   Cog, 
   LogOut, 
   Menu, 
-  X
+  X,
+  UserPlus,
+  LayoutDashboard
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -49,10 +51,22 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const sidebarItems = [
     {
+      name: "Dashboard",
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+      description: "Overview & Statistics"
+    },
+    {
       name: "Assessments",
       href: "/admin/assessments",
       icon: BarChart3,
       description: "AI & Cybersecurity Assessments"
+    },
+    {
+      name: "Leads",
+      href: "/admin/leads",
+      icon: UserPlus,
+      description: "Lead Management & CRM"
     },
     {
       name: "Contacts",
