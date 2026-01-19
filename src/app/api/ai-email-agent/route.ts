@@ -155,6 +155,15 @@ async function extractEmailBody(client: ImapFlow, uid: string, bodyStructure: an
   }
 }
 
+
+
+
+
+
+
+
+
+
 async function processEmails() {
   let processedEmails = await loadProcessedEmails();
   const client = new ImapFlow(imapConfig);
