@@ -15,7 +15,7 @@ const imapConfig = {
   port: 993,
   secure: true,
   auth: {
-    user: process.env.GODADDY_EMAIL || 'info@anixai.io',
+    user: process.env.GODADDY_EMAIL || 'info@anixaiafrica.com',
     pass: process.env.GODADDY_EMAIL_PASSWORD,
   },
   connectionTimeout: 30000,
@@ -27,7 +27,7 @@ const smtpConfig = {
   port: 587,
   secure: false,
   auth: {
-    user: process.env.GODADDY_EMAIL || 'info@anixai.io',
+    user: process.env.GODADDY_EMAIL || 'info@anixaiafrica.com',
     pass: process.env.GODADDY_EMAIL_PASSWORD,
   },
   tls: {
@@ -204,7 +204,7 @@ ${bodyContent}
           const draftContent = await analyzeEmailAndDraftResponse(emailContent);
 
           const mailOptions = {
-            from: 'info@anixai.io',
+            from: 'info@anixaiafrica.com',
             to: message.envelope?.from?.[0].address,
             subject: `Re: ${message.envelope?.subject}`,
             text: draftContent,

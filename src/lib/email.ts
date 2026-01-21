@@ -19,7 +19,7 @@ interface EmailData {
  */
 export async function sendEmail(emailData: EmailData): Promise<void> {
   const fromEmail =
-    emailData.from || process.env.GODADDY_EMAIL || "info@anixai.io";
+    emailData.from || process.env.GODADDY_EMAIL || "info@anixaiafrica.com";
 
   // Try Resend first (free 100 emails/day, perfect for Vercel)
   const resendKey = process.env.RESEND_API_KEY;
@@ -70,7 +70,7 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
     port: 587, // Use port 587 for TLS (more reliable on Vercel)
     secure: false, // Use STARTTLS
     auth: {
-      user: process.env.GODADDY_EMAIL || "info@anixai.io", // Your GoDaddy email address
+      user: process.env.GODADDY_EMAIL || "info@anixaiafrica.com", // Your GoDaddy email address
       pass: process.env.GODADDY_EMAIL_PASSWORD || "", // Your GoDaddy email password
     },
     tls: {
@@ -92,6 +92,8 @@ export async function sendEmail(emailData: EmailData): Promise<void> {
     html: emailData.html,
     attachments: emailData.attachments,
   };
+
+  console.log("message ", msg);
 
   try {
     await transporter.sendMail(msg);

@@ -97,8 +97,8 @@ export default function ServicesPage() {
               Services
             </h2>
             <h1 className="text-2xl md:text-6xl font-bold mb-4 leading-tight">
-              <span>Empowering Businesses with </span>
-              <span className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">
+              <span>Empowering Businesses with </span> <br />
+              <span className=" bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">
                 Cutting-Edge Services.
               </span>
             </h1>

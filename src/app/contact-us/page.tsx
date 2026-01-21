@@ -422,7 +422,7 @@ export default function ContactPage() {
                         </div>
                       </div>
                       <p className="text-anixai-blue font-medium">
-                        +91 932 474 4953
+                        +254790110260
                       </p>
                     </CardContent>
                   </Card>
@@ -453,7 +453,7 @@ export default function ContactPage() {
                         </div>
                       </div>
                       <p className="text-anixai-blue font-medium">
-                        info@anixai.io
+                        info@anixaiafrica.com
                       </p>
                     </CardContent>
                   </Card>

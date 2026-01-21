@@ -124,8 +124,8 @@ export async function sendAssessmentWelcomeEmail(
                   <img src="${logoUrl}" alt="Anix AI" style="height: 35px; width: auto; margin-bottom: 15px; opacity: 0.9;" />
                   <p style="color: #cbd5e1; font-size: 14px; margin: 0 0 10px; font-weight: 500;">Anix AI - Your AI Transformation Partner</p>
                   <p style="color: #94a3b8; font-size: 13px; margin: 0 0 15px;">
-                    <a href="mailto:info@anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">✉️ info@anixai.io</a> | 
-                    <a href="https://anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">🌐 anixai.io</a>
+                    <a href="mailto:info@anixaiafrica.com" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">✉️ info@anixaiafrica.com</a> | 
+                    <a href="https://anixaiafrica.com" style="color: #60a5fa; text-decoration: none; margin: 0 10px;">🌐 anixaiafrica.com</a>
                   </p>
                   <p style="color: #64748b; font-size: 12px; margin: 15px 0 0;">© 2025 Anix AI. All rights reserved.</p>
                 </td>
@@ -268,8 +268,8 @@ export async function sendFollowUpEmail(
                 <td style="padding: 30px 40px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); text-align: center;">
                   <img src="${logoUrl}" alt="Anix AI" style="height: 30px; width: auto; margin-bottom: 15px; opacity: 0.9;" />
                   <p style="color: #94a3b8; font-size: 13px; margin: 0 0 12px;">
-                    <a href="mailto:info@anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">✉️ info@anixai.io</a> | 
-                    <a href="https://anixai.io" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">🌐 anixai.io</a>
+                    <a href="mailto:info@anixaiafrica.com" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">✉️ info@anixaiafrica.com</a> | 
+                    <a href="https://anixaiafrica.com" style="color: #60a5fa; text-decoration: none; margin: 0 8px;">🌐 anixaiafrica.com</a>
                   </p>
                   <p style="color: #64748b; font-size: 12px; margin: 0;">© 2025 Anix AI. All rights reserved.</p>
                 </td>

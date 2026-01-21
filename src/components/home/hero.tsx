@@ -8,28 +8,28 @@ export function HomeHero() {
   const companies = [
     {
       name: "Birla Corporation Limited",
-      icon: "https://birlacorporation.com/images/birla-logo.jpg"
+      icon: "https://birlacorporation.com/images/birla-logo.jpg",
     },
     {
       name: "Somaiya University",
-      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrPXC3NBQH8t_Ud4WH6asvzARNBdvUEwrsYQ&s"
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrPXC3NBQH8t_Ud4WH6asvzARNBdvUEwrsYQ&s",
     },
     {
       name: "Government College of Engineering, Amravati",
-      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTawxw3YO4xQbt9rcxHBDMaYaJPaf9vslNzWw&s"
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTawxw3YO4xQbt9rcxHBDMaYaJPaf9vslNzWw&s",
     },
     {
       name: "Fr. Conceicao Rodrigues College of Engineering",
-      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxj3oEBk55kSRXEShYka4CG-Vjeo6Y8UYaAA&s"
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxj3oEBk55kSRXEShYka4CG-Vjeo6Y8UYaAA&s",
     },
     {
       name: "Government Polytechnic Colleges",
-      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTus7U_Y28K9zpZid0oNyk_gf_BLEkbB4NrMg&s"
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTus7U_Y28K9zpZid0oNyk_gf_BLEkbB4NrMg&s",
     },
     {
       name: "Pragati Computers",
-      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGceRBPPcBHDLw6WfjKZqOl8VKrAcsT6kGMA&s"
-    }
+      icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGceRBPPcBHDLw6WfjKZqOl8VKrAcsT6kGMA&s",
+    },
   ];
 
   return (
@@ -43,13 +43,20 @@ export function HomeHero() {
             transform: translateX(-50%);
           }
         }
-        
-        .infinite-scroll-horizontal {
-          animation: scroll-horizontal 15s linear infinite;
+
+        .animate-scroll-horizontal {
+          animation: scroll-horizontal 25s linear infinite;
+          display: flex;
+          width: fit-content;
         }
-        
-        .infinite-scroll-horizontal:hover {
+
+        .animate-scroll-horizontal:hover {
           animation-play-state: paused;
+        }
+
+        .scroll-container {
+          overflow: hidden;
+          width: 100%;
         }
       `}</style>
 
@@ -98,7 +105,6 @@ export function HomeHero() {
               </span>
             </div>
 
-           
             <h1
               className="text-3xl sm:text-3xl lg:text-4xl text-gray-300 mb-10 max-w-4xl leading-relaxed animate-fade-in-up opacity-0"
               style={{ animationDelay: "0.6s", animationFillMode: "forwards" }}
@@ -182,24 +188,54 @@ export function HomeHero() {
         </div>
       </section>
 
-      {/* Client Companies Section - Static Grid */}
+      {/* Client Companies Section - Infinite Horizontal Scroll */}
       <div className="mt-8 md:mt-16 mb-12">
         <p className="text-2xl text-muted-foreground text-center mb-12">
           Trusted by leading organizations and institutions
         </p>
-        <div className="container px-4 md:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
+        <div className="scroll-container">
+          <div className="animate-scroll-horizontal">
+            {/* First set of companies */}
             {companies.map((company, index) => (
               <div
-                key={`${company.name}-${index}`}
-                className="group relative"
+                key={`first-${company.name}-${index}`}
+                className="group relative flex-shrink-0 mx-3"
               >
                 <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-                <div className="relative h-full px-3 py-4 sm:px-8 sm:py-6 bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-gray-700/50 rounded-xl hover:border-purple-500/30 transition-all duration-300 flex flex-col items-center justify-center min-h-[100px] sm:min-h-[120px] text-center">
-                  <div className="text-3xl mb-2 sm:mb-3 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
-                    <img src={company.icon} alt={company.name} className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain" />
+                <div className="relative h-full px-6 py-4 bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-gray-700/50 rounded-xl hover:border-purple-500/30 transition-all duration-300 flex flex-col items-center justify-center min-h-[120px] w-[200px] text-center">
+                  <div className="mb-3 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                    <Image
+                      src={company.icon}
+                      alt={company.name}
+                      width={64}
+                      height={64}
+                      className="w-16 h-16 object-contain"
+                    />
                   </div>
-                  <span className="text-gray-200 font-semibold text-xs sm:text-sm md:text-base leading-tight group-hover:text-white transition-colors duration-300">
+                  <span className="text-gray-200 font-semibold text-sm leading-tight group-hover:text-white transition-colors duration-300">
+                    {company.name}
+                  </span>
+                </div>
+              </div>
+            ))}
+            {/* Duplicate set for seamless loop */}
+            {companies.map((company, index) => (
+              <div
+                key={`second-${company.name}-${index}`}
+                className="group relative flex-shrink-0 mx-3"
+              >
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
+                <div className="relative h-full px-6 py-4 bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-gray-700/50 rounded-xl hover:border-purple-500/30 transition-all duration-300 flex flex-col items-center justify-center min-h-[120px] w-[200px] text-center">
+                  <div className="mb-3 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                    <Image
+                      src={company.icon}
+                      alt={company.name}
+                      width={64}
+                      height={64}
+                      className="w-16 h-16 object-contain"
+                    />
+                  </div>
+                  <span className="text-gray-200 font-semibold text-sm leading-tight group-hover:text-white transition-colors duration-300">
                     {company.name}
                   </span>
                 </div>

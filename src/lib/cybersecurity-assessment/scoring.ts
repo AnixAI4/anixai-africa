@@ -84,7 +84,7 @@ export function getSegmentContent(segment: CyberSegment): CyberSegmentContent {
           href: "/contact-us?source=cyber-assessment-red",
         },
         secondaryCTA: {
-          text: "🔥 Critical? Call Us Now: +91 932 474 4953",
+          text: "🔥 Critical? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };
@@ -114,7 +114,7 @@ export function getSegmentContent(segment: CyberSegment): CyberSegmentContent {
           href: "/contact-us?source=cyber-assessment-amber",
         },
         secondaryCTA: {
-          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          text: "🔥 Urgent? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };
@@ -143,7 +143,7 @@ export function getSegmentContent(segment: CyberSegment): CyberSegmentContent {
           href: "/contact-us?source=cyber-assessment-green",
         },
         secondaryCTA: {
-          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          text: "🔥 Urgent? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };

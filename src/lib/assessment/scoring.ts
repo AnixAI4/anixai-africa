@@ -75,7 +75,7 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-red",
         },
         secondaryCTA: {
-          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          text: "🔥 Urgent? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };
@@ -102,7 +102,7 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-amber",
         },
         secondaryCTA: {
-          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          text: "🔥 Urgent? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };
@@ -129,7 +129,7 @@ export function getSegmentContent(segment: Segment): SegmentContent {
           href: "/contact-us?source=assessment-green",
         },
         secondaryCTA: {
-          text: "🔥 Urgent? Call Us Now: +91 932 474 4953",
+          text: "🔥 Urgent? Call Us Now: +254790110260",
           href: "tel:+919324744953",
         },
       };

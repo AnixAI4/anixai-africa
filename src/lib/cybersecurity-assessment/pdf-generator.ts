@@ -117,7 +117,7 @@ export function generateCybersecurityPDF(data: PDFData): void {
     { align: "center" }
   );
   doc.text(
-    "For more information, visit www.anixai.com or contact us at +91 932 474 4953",
+    "For more information, visit www.anixai.com or contact us at +254790110260",
     pageWidth / 2,
     pageHeight - 15,
     { align: "center" }

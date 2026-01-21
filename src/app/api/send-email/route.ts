@@ -80,9 +80,8 @@ export async function POST(request: NextRequest) {
               </tr>
               <tr>
                 <td style="padding: 20px; background-color: #f8f9fa; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; text-align: center;">
-                  <p style="color: #666666; font-size: 14px; margin: 0;">© 2025 Your Company Name. All rights reserved.</p>
-                  <p style="color: #666666; font-size: 14px; margin: 5px 0;">100 Pine Street, Suite 1250, San Francisco, CA 94111</p>
-                  <p style="color: #666666; font-size: 14px; margin: 5px 0;"><a href="mailto:info@anixai.io" style="color: #1a73e8; text-decoration: none;">info@anixai.io</a> | +1 (415) 555-1234</p>
+                  <p style="color: #666666; font-size: 14px; margin: 0;">© 2025 AnixAI Africa. All rights reserved.</p>
+                  <p style="color: #666666; font-size: 14px; margin: 5px 0;"><a href="mailto:info@anixaiafrica.com" style="color: #1a73e8; text-decoration: none;">info@anixaiafrica.com</a> | +254790110260</p>
                 </td>
               </tr>
             </table>
@@ -110,7 +109,7 @@ export async function POST(request: NextRequest) {
 
     // Send email
     await sendEmail({
-      to: process.env.EMAIL_TO || "info@anixai.io",
+      to: process.env.EMAIL_TO || "info@anixaiafrica.com",
       subject: `New Contact Form Submission from ${firstName} ${lastName}`,
       text: emailText,
       html: emailHtml,

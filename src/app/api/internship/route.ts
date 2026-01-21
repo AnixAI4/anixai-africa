@@ -200,10 +200,10 @@ function generateOfferLetterPDF(
   pdf.setTextColor(255, 255, 255); // White text for contact info
 
   // Email
-  pdf.text("info@anixai.io", contactX, logoStartY + 7);
+  pdf.text("info@anixaiafrica.com", contactX, logoStartY + 7);
 
   // Website
-  pdf.text("anixai.io", contactX, logoStartY + 12);
+  pdf.text("anixaiafrica.com", contactX, logoStartY + 12);
 
   // Phone
   pdf.text("+919324744953", contactX, logoStartY + 17);
@@ -276,7 +276,7 @@ function generateOfferLetterPDF(
   yPosition += 5;
   pdf.text(`Date: ${new Date().toLocaleDateString()}`, margin, yPosition);
   yPosition += 5;
-  pdf.text("Website: anixai.io", margin, yPosition);
+  pdf.text("Website: anixaiafrica.com", margin, yPosition);
   yPosition += 5;
   pdf.text("Phone: +91 93247 44953", margin, yPosition);
   yPosition += 5;
@@ -367,12 +367,9 @@ function generateCertificatePDF(
   yPosition = pageHeight - 40;
   pdf.setFontSize(10);
   pdf.setTextColor(102, 102, 102); // #666
-  const footerText1 = "100 Pine Street, Suite 1250, San Francisco, CA 94111";
-  const footerText2 = "info@anixai.io | anixai.io | +91 93247 44953";
+  const footerText2 = "info@anixaiafrica.com | anixaiafrica.com | +91 93247 44953";
 
-  const footer1Width = pdf.getTextWidth(footerText1);
   const footer2Width = pdf.getTextWidth(footerText2);
 
-  pdf.text(footerText1, (pageWidth - footer1Width) / 2, yPosition);
   pdf.text(footerText2, (pageWidth - footer2Width) / 2, yPosition + 7);
 }
