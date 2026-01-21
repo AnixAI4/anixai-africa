@@ -34,7 +34,7 @@ function LoginForm() {
         // Store JWT token in localStorage
         localStorage.setItem("admin_token", data.token);
         
-        const redirect = searchParams.get("redirect") || "/admin/assessments";
+        const redirect = searchParams.get("redirect") || "/admin/dashboard";
         window.location.href = redirect;
       } else {
         setError(data.error || "Invalid credentials");
